@@ -25,7 +25,7 @@ const PHOTOS = [
   template: `
     <div class="container section">
       <h1>Fotoğraf kaynakları</h1>
-      <p>Örnek araçların fotoğrafları Wikimedia Commons'tan alındı ve küçültüldü. Kartlarda kenarları kırpılmış görünebilir.</p>
+      <p>Örnek araçların fotoğrafları Wikimedia Commons'tan alındı, küçültüldü ve okunan plakalar kapatıldı. Kartlarda kenarları kırpılmış görünebilir.</p>
       <div class="table-responsive">
         <table class="table">
           <thead><tr><th>Araç</th><th>Fotoğrafçı</th><th>Lisans</th><th>Kaynak</th></tr></thead>
