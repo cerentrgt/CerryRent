@@ -64,7 +64,7 @@
 ## Nasıl çalışıyor?
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["Tarayıcı<br/>Angular sitesi"] -- "istek (/api)" --> B["WebAPI<br/>isteği karşılar"]
     subgraph Backend
         B --> C["Business<br/>kuralları uygular"] --> D["DataAccess<br/>okur ve yazar"]
