@@ -1,6 +1,7 @@
 ﻿using Business.Abstract;
 using Entities.Concrete;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,7 @@ namespace WebAPI.Controllers
             _carService = carService;
         }
 
+        [AllowAnonymous]
         [HttpGet("getallcars")]
 
         public IActionResult GetAll()
@@ -32,6 +34,15 @@ namespace WebAPI.Controllers
             return BadRequest(result);
         }
 
+        [AllowAnonymous]
+        [HttpGet("getavailable")]
+        public IActionResult GetAvailable(DateTime rentDate, DateTime returnDate)
+        {
+            var result = _carService.GetAvailable(rentDate, returnDate);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        [AllowAnonymous]
         [HttpGet("getbydailyprice")]
         public IActionResult GetByDailyPrice()
         {
@@ -76,6 +87,7 @@ namespace WebAPI.Controllers
             return BadRequest(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("getcarsbycolorid")]
         public IActionResult GetCarsByColorId(int colorId)
         {
@@ -87,6 +99,7 @@ namespace WebAPI.Controllers
             return BadRequest(result.Message);
         }
 
+        [AllowAnonymous]
         [HttpGet("getbyid")]
         public IActionResult GetById(int carId)
         {
@@ -97,6 +110,7 @@ namespace WebAPI.Controllers
             }
             return BadRequest(result.Message);
         }
+        [AllowAnonymous]
         [HttpGet("getcardetailbyid")]
         public IActionResult GetCarDetailById(int id)
         {
@@ -108,6 +122,7 @@ namespace WebAPI.Controllers
             return BadRequest(result.Message);
         }
 
+        [AllowAnonymous]
         [HttpGet("getcarsbybrandid")]
         public IActionResult GetCarsByBrandId(int brandId)
         {
@@ -118,6 +133,7 @@ namespace WebAPI.Controllers
             }
             return BadRequest(result);
         }
+        [AllowAnonymous]
         [HttpGet("getcardetailbybrand")]
         public IActionResult GetCarDetailByBrand(int brandId)
         {
@@ -128,6 +144,7 @@ namespace WebAPI.Controllers
             }
             return BadRequest(result);
         }
+        [AllowAnonymous]
         [HttpGet("getcardetailbycolor")]
         public IActionResult GetCarDetailByColor(int colorId)
         {
@@ -138,6 +155,7 @@ namespace WebAPI.Controllers
             }
             return BadRequest(result);
         }
+        [AllowAnonymous]
         [HttpGet("getcardetail")]
         public IActionResult GetCarDetail()
         {
@@ -149,6 +167,7 @@ namespace WebAPI.Controllers
             return BadRequest(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("getbybrandandcolor")]
         public IActionResult GetByBrandAndColor(int brandId, int colorId)
         {

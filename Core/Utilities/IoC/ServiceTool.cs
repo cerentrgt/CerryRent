@@ -1,18 +1,15 @@
-﻿using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Core.Utilities.IoC
 {
+    // Aspect'ler attribute olduğu için constructor injection alamaz; servisleri buradan çözer.
     public static class ServiceTool
     {
         public static IServiceProvider ServiceProvider { get; private set; }
 
-        public static IServiceCollection Create(IServiceCollection services)
+        public static void SetProvider(IServiceProvider serviceProvider)
         {
-            ServiceProvider = services.BuildServiceProvider();
-            return services;
+            ServiceProvider = serviceProvider;
         }
     }
 }

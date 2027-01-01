@@ -1,4 +1,5 @@
 ﻿using Business.Abstract;
+using Business.BusinessAspects.Autofac;
 using Business.Constants;
 using Business.ValidationRules.FluentValidation;
 using Core.Aspects.Autofac.Validation;
@@ -22,15 +23,18 @@ namespace Business.Concrete
             _brandDal = brandDal;
         }
 
-        //[ValidationAspect(typeof(BrandValidator))]
+        [SecuredOperation("brand.add,admin", Priority = 1)]
+        [ValidationAspect(typeof(BrandValidator), Priority = 2)]
         public IResult Add(Brand brand)
         {
            
+            brand.BrandId = 0;
             _brandDal.Add(brand);
             return new SuccessResult(Messages.BrandAdded);
                 
         }
 
+        [SecuredOperation("brand.delete,admin")]
         public IResult Delete(Brand brand)
         {
             _brandDal.Delete(brand);
@@ -47,6 +51,8 @@ namespace Business.Concrete
             return new SuccessDataResult<Brand>(_brandDal.Get(b=>b.BrandId==brandId));
         }
 
+        [SecuredOperation("brand.update,admin", Priority = 1)]
+        [ValidationAspect(typeof(BrandValidator), Priority = 2)]
         public IResult Update(Brand brand)
         {
             _brandDal.Update(brand);

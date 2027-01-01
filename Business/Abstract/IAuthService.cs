@@ -10,9 +10,9 @@ namespace Business.Abstract
 {
     public interface IAuthService
     {
-        IDataResult<User> Register(UserForRegisterDto userForRegisterDto, string password);
+        IDataResult<User> Register(UserForRegisterDto userForRegisterDto);
         IDataResult<User> Login(UserForLoginDto userForLoginDto);
-        IResult UserExists(string email);
+        IResult ChangePassword(PasswordChangeDto passwordChangeDto);
         IDataResult<AccessToken> CreateAccessToken(User user);
     }
 }

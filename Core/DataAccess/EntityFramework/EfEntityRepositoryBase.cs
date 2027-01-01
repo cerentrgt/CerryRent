@@ -1,61 +1,48 @@
-﻿using Core.Entities;
-using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
+using Core.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace Core.DataAccess.EntityFramework
 {
     public class EfEntityRepositoryBase<TEntity, TContext> : IEntityRepository<TEntity>
         where TEntity : class, IEntity, new()
-        where TContext : DbContext, new()
+        where TContext : DbContext
     {
-        public void Add(TEntity entity)
+        protected IDbContextFactory<TContext> ContextFactory { get; }
+
+        public EfEntityRepositoryBase(IDbContextFactory<TContext> contextFactory)
         {
-            using (TContext context = new TContext())
-            {
-                var addedEntity = context.Entry(entity);
-                addedEntity.State = EntityState.Added;
-                context.SaveChanges();
-            }
+            ContextFactory = contextFactory;
         }
 
-        public void Delete(TEntity entity)
-        {
-            using (TContext context = new TContext())
-            {
-                var deletedEntity = context.Entry(entity);
-                deletedEntity.State = EntityState.Deleted;
-                context.SaveChanges();
-            }
-        }
+        public void Add(TEntity entity) => Save(entity, EntityState.Added);
+
+        public void Delete(TEntity entity) => Save(entity, EntityState.Deleted);
+
+        public void Update(TEntity entity) => Save(entity, EntityState.Modified);
 
         public TEntity Get(Expression<Func<TEntity, bool>> filter)
         {
-            using (TContext context = new TContext())
-            {
-                return context.Set<TEntity>().SingleOrDefault(filter);
-            }
+            using var context = ContextFactory.CreateDbContext();
+            return context.Set<TEntity>().SingleOrDefault(filter);
         }
 
         public List<TEntity> GetAll(Expression<Func<TEntity, bool>> filter = null)
         {
-            using (TContext context = new TContext())
-            {
-                return filter == null ? context.Set<TEntity>().ToList() : context.Set<TEntity>().Where(filter).ToList();
-            }
+            using var context = ContextFactory.CreateDbContext();
+            return filter == null
+                ? context.Set<TEntity>().ToList()
+                : context.Set<TEntity>().Where(filter).ToList();
         }
 
-        public void Update(TEntity entity)
+        private void Save(TEntity entity, EntityState state)
         {
-            using (TContext context = new TContext())
-            {
-                var updatedEntity = context.Entry(entity);
-                updatedEntity.State = EntityState.Modified;
-                context.SaveChanges();
-            }
+            using var context = ContextFactory.CreateDbContext();
+            context.Entry(entity).State = state;
+            context.SaveChanges();
         }
     }
 }

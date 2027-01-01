@@ -3,6 +3,7 @@ using Entities.Concrete;
 using Entities.DTOs;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -37,9 +38,9 @@ namespace WebAPI.Controllers
         }
 
         [HttpPost("delete")]
-        public IActionResult Delete(CarImagesDto carImagesDto)
+        public IActionResult Delete(CarImage carImage)
         {
-            var result = _carImageService.Delete(carImagesDto);
+            var result = _carImageService.Delete(carImage.Id);
             if (!result.Success) return BadRequest(result);
             return Ok(result);
         }
@@ -52,6 +53,7 @@ namespace WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("getbyid")]
         public IActionResult GetById(int id)
         {
@@ -60,6 +62,7 @@ namespace WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("getbycarid")]
         public IActionResult GetByCarId(int carId)
         {
@@ -68,6 +71,7 @@ namespace WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("getlist")]
         public IActionResult GetList()
         {

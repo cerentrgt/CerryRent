@@ -1,39 +1,37 @@
-﻿using Core.Utilities.Interceptors;
 using System;
-using System.Collections.Generic;
-using System.Text;
-using Core.Utilities.IoC;
-using Microsoft.AspNetCore.Http;
-using Castle.DynamicProxy;
-using Microsoft.Extensions.DependencyInjection;
-using Core.Extensions;
+using System.Linq;
 using Business.Constants;
+using Castle.DynamicProxy;
+using Core.Utilities.Interceptors;
+using Core.Utilities.IoC;
+using Core.Utilities.Security;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Business.BusinessAspects.Autofac
 {
+    // Rol verilmezse sadece giriş yapılmış olması yeterlidir.
     public class SecuredOperation : MethodInterception
     {
-        private string[] _roles;
-        private IHttpContextAccessor _httpContextAccessor;
+        private readonly string[] _roles;
 
-        public SecuredOperation(string roles)
+        public SecuredOperation(string roles = "")
         {
-            _roles = roles.Split(',');
-            _httpContextAccessor = ServiceTool.ServiceProvider.GetService<IHttpContextAccessor>();
-
+            _roles = roles.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         }
 
         protected override void OnBefore(IInvocation invocation)
         {
-            var roleClaims = _httpContextAccessor.HttpContext.User.ClaimRoles();
-            foreach (var role in _roles)
+            var currentUser = ServiceTool.ServiceProvider.GetRequiredService<ICurrentUser>();
+
+            if (currentUser.Id == null)
             {
-                if (roleClaims.Contains(role))
-                {
-                    return;
-                }
+                throw new AuthorizationException(Messages.LoginRequired, isAuthenticated: false);
             }
-            throw new Exception(Messages.AuthorizationDenied);
+
+            if (_roles.Length > 0 && !_roles.Any(currentUser.IsInRole))
+            {
+                throw new AuthorizationException(Messages.AuthorizationDenied, isAuthenticated: true);
+            }
         }
     }
 }

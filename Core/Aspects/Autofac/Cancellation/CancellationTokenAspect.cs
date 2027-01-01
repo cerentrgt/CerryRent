@@ -1,24 +1,18 @@
-﻿using Castle.DynamicProxy;
+using Castle.DynamicProxy;
 using Core.Utilities.Interceptors;
 using Core.Utilities.IoC;
 using Microsoft.AspNetCore.Http;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Core.Aspects.Autofac.Cancellation
 {
+    // İstemci bağlantıyı kestiyse metodu hiç başlatmaz.
     public class CancellationTokenAspect : MethodInterception
     {
-        public override void Intercept(IInvocation invocation)
+        protected override void OnBefore(IInvocation invocation)
         {
-            var token = ServiceTool.ServiceProvider.GetService<IHttpContextAccessor>().HttpContext.RequestAborted;
-            Task.Run(() =>
-            {
-                invocation.Proceed();
-            }, token).Wait(token);
+            var httpContext = ServiceTool.ServiceProvider.GetRequiredService<IHttpContextAccessor>().HttpContext;
+            httpContext?.RequestAborted.ThrowIfCancellationRequested();
         }
     }
 }

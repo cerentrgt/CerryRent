@@ -1,4 +1,4 @@
-﻿using Business.Abstract;
+using Business.Abstract;
 using Business.BusinessAspects.Autofac;
 using Business.Constants;
 using Business.ValidationRules.FluentValidation;
@@ -10,7 +10,6 @@ using Core.Utilities.Results;
 using DataAccess.Abstract;
 using Entities.Concrete;
 using Entities.DTOs;
-using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,15 +21,17 @@ namespace Business.Concrete
     public class CarImageManager : ICarImageService
     {
         ICarImageDal _carImageDal;
+        IImageStorage _imageStorage;
 
-        public CarImageManager(ICarImageDal carImageDal)
+        public CarImageManager(ICarImageDal carImageDal, IImageStorage imageStorage)
         {
             _carImageDal = carImageDal;
+            _imageStorage = imageStorage;
         }
 
-        //[SecuredOperation("carimage.add")]
-        //[ValidationAspect(typeof(CarImageValidator))]
-        [CancellationTokenAspect]
+        [SecuredOperation("carimage.add,admin", Priority = 1)]
+        [ValidationAspect(typeof(CarImageValidator), Priority = 2)]
+        [CancellationTokenAspect(Priority = 3)]
         public IResult Add(CarImagesDto carImagesDto)
         {
             var result = BusinessRules.Run(CheckCarImagesCount(carImagesDto.CarId));
@@ -38,32 +39,32 @@ namespace Business.Concrete
             CarImage carimage = new CarImage
             {
                 CarId = carImagesDto.CarId,
-                ImagePath = FileOperations.SaveImageFile(carImagesDto.ImageFile),
+                ImagePath = _imageStorage.Save(carImagesDto.ImageFile),
                 Date = DateTime.Now
             };
             _carImageDal.Add(carimage);
             return new SuccessResult(Messages.CarImageAdded);
         }
 
-        //[SecuredOperation("carimage.update")]
-        [ValidationAspect(typeof(CarImageValidator))]
+        [SecuredOperation("carimage.update,admin", Priority = 1)]
+        [ValidationAspect(typeof(CarImageValidator), Priority = 2)]
         public IResult Update(CarImagesDto carImagesDto)
         {
             var result = _carImageDal.Get(ci => ci.Id == carImagesDto.Id);
             if (result == null) return new ErrorResult(Messages.CarImageNotFound);
-            FileOperations.DeleteImageFile(result.ImagePath);
-            result.ImagePath = FileOperations.SaveImageFile(carImagesDto.ImageFile);
+            _imageStorage.Delete(result.ImagePath);
+            result.ImagePath = _imageStorage.Save(carImagesDto.ImageFile);
             result.Date = DateTime.Now;
             _carImageDal.Update(result);
             return new SuccessResult(Messages.CarImageUpdated);
         }
 
-        //[SecuredOperation("carimage.delete")]
-        public IResult Delete(CarImagesDto carImagesDto)
+        [SecuredOperation("carimage.delete,admin")]
+        public IResult Delete(int carImageId)
         {
-            var result = _carImageDal.Get(ci => ci.Id == carImagesDto.Id);
+            var result = _carImageDal.Get(ci => ci.Id == carImageId);
             if (result == null) return new ErrorResult(Messages.CarImageNotFound);
-            FileOperations.DeleteImageFile(result.ImagePath);
+            _imageStorage.Delete(result.ImagePath);
             _carImageDal.Delete(result);
             return new SuccessResult(Messages.CarImageDeleted);
         }
@@ -93,12 +94,13 @@ namespace Business.Concrete
             return new SuccessDataResult<List<CarImage>>(_carImageDal.GetAll());
         }
 
+        [SecuredOperation("carimage.delete,admin")]
         public IResult DeleteByCarId(int carId)
         {
             var result = _carImageDal.GetAll(ci => ci.CarId == carId);
             foreach (var item in result)
             {
-                FileOperations.DeleteImageFile(item.ImagePath);
+                _imageStorage.Delete(item.ImagePath);
                 _carImageDal.Delete(item);
             }
             return new SuccessResult(Messages.CarImagesDeleted);

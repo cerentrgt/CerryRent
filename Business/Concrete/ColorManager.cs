@@ -21,26 +21,29 @@ namespace Business.Concrete
             _colorDal = colorDal;
         }
 
-        //[SecuredOperation("color.add,admin")]
-        [ValidationAspect(typeof(ColorValidator))]
         public IDataResult<List<Color>> GetAllColors()
         {
             return new SuccessDataResult<List<Color>>( _colorDal.GetAll());
         }
 
-        [ValidationAspect(typeof(ColorValidator))]
+        [SecuredOperation("color.add,admin", Priority = 1)]
+        [ValidationAspect(typeof(ColorValidator), Priority = 2)]
         public IResult Add(Color color)
         {
+            color.ColorId = 0;
             _colorDal.Add(color);
             return new SuccessResult(Messages.ColorAdded);
         }
 
+        [SecuredOperation("color.update,admin", Priority = 1)]
+        [ValidationAspect(typeof(ColorValidator), Priority = 2)]
         public IResult Update(Color color)
         {
             _colorDal.Update(color);
             return new SuccessResult(Messages.ColorUpdated);
         }
 
+        [SecuredOperation("color.delete,admin")]
         public IResult Delete(Color color)
         {
             _colorDal.Delete(color);

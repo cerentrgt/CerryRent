@@ -1,6 +1,7 @@
 ﻿using Business.Abstract;
 using Entities.Concrete;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
@@ -54,6 +55,7 @@ namespace WebAPI.Controllers
 
 
 
+        [AllowAnonymous]
         [HttpGet("getallcolors")]
 
         public IActionResult GetAllColors()
@@ -66,6 +68,7 @@ namespace WebAPI.Controllers
             return BadRequest(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("getbyid")]
 
         public IActionResult GetById(int colorId)

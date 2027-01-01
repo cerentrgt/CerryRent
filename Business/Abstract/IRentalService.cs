@@ -1,20 +1,17 @@
-﻿using Core.Entities.Concrete.Fake;
-using Core.Utilities.Results;
-using Entities.Concrete;
-using Entities.DTOs;
-using System;
 using System.Collections.Generic;
-using System.Text;
+using Core.Utilities.Results;
+using Entities.DTOs;
 
 namespace Business.Abstract
 {
     public interface IRentalService
     {
-        IDataResult<List<Rental>> GetAll();
         IDataResult<List<RentalDetailDto>> GetRentalDetails();
-        IResult Add(Rental rental);
-        IResult Update(Rental rental);
-        IResult Delete(Rental rental);
-        IResult MakePayment(FakeCreditCardModel fakeCreditCardModel);
+        IDataResult<List<RentalDetailDto>> GetMine();
+        IDataResult<RentalQuoteDto> GetQuote(RentalQuoteRequestDto request);
+        // Başarılıysa rezervasyon numarasını döndürür.
+        IDataResult<string> Reserve(RentalRequestDto request);
+        IResult Cancel(int rentalId);
+        IResult Complete(int rentalId);
     }
 }

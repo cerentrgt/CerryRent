@@ -1,13 +1,14 @@
-﻿using Core.DataAccess.EntityFramework;
+using Core.DataAccess.EntityFramework;
 using DataAccess.Abstract;
 using Entities.Concrete;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.Concrete.EntityFramework
 {
-    public class EfCustomerDal: EfEntityRepositoryBase<Customer, OtoKiralamaContext>, ICustomerDal
+    public class EfCustomerDal : EfEntityRepositoryBase<Customer, OtoKiralamaContext>, ICustomerDal
     {
+        public EfCustomerDal(IDbContextFactory<OtoKiralamaContext> contextFactory) : base(contextFactory)
+        {
+        }
     }
 }

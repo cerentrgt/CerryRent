@@ -10,8 +10,7 @@ namespace Business.ValidationRules.FluentValidation
     {
         public ColorValidator()
         {
-            RuleFor(s => s.ColorId).NotEmpty();
-            RuleFor(s=>s.ColorName).NotEmpty();
+            RuleFor(s=>s.ColorName).NotEmpty().MaximumLength(50);
         }
     }
 }

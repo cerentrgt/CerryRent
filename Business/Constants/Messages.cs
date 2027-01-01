@@ -13,9 +13,8 @@ namespace Business.Constants
         public static string CarListed = "Arabalar listelendi";
 
        
-        public static string RentalAdded = " Kiralama işlemi başarılı ";
-        public static string RentaUpdated = " Kiralık güncelleme işlemi başarılı ";
-        public static string RentalDeleted = " Kiralık araç silme işlemi başarılı ";
+        public static string RentalAdded = "Rezervasyonunuz oluşturuldu.";
+        public static string RentalNotFound = "Kiralama bulunamadı.";
 
 
         public static string CustomerUpdated = "Müşteri guncelleme işlemi başarılı ";
@@ -42,10 +41,29 @@ namespace Business.Constants
 
 
         public static string AuthorizationDenied = "Yetkin yok.";
+        public static string CarNotFound = "Araç bulunamadı.";
+        public static string OfficeNotFound = "Ofis bulunamadı.";
+        public static string OfficeAdded = "Ofis eklendi.";
+        public static string OfficeUpdated = "Ofis güncellendi.";
+        public static string OfficeDeleted = "Ofis silindi.";
+        public static string ExtraInvalid = "Seçilen ek hizmet veya adedi geçersiz.";
+        public static string ExtraAdded = "Ek hizmet eklendi.";
+        public static string ExtraUpdated = "Ek hizmet güncellendi.";
+        public static string ExtraDeleted = "Ek hizmet silindi.";
+        public static string ContactMessageAdded = "Mesajınız alındı.";
+        public static string ContactMessageDeleted = "Mesaj silindi.";
+        public static string RentalCancelled = "Rezervasyon iptal edildi.";
+        public static string RentalCompleted = "Araç teslim alındı.";
+        public static string RentalCannotBeCancelled = "Bu rezervasyon artık iptal edilemez. Lütfen bizimle iletişime geçin.";
+        public static string RentalCannotBeCompleted = "Sadece başlamış ve aktif kiralamalar teslim alınabilir.";
+        public static string PasswordChanged = "Parolanız değiştirildi.";
+        public static string DatesInvalid = "İade, alış zamanından sonra olmalı.";
+        public static string LoginRequired = "Giriş yapmalısınız.";
+        public static string UserInactive = "Hesap aktif değil.";
+        public static string CarNotAvailable = "Araç seçilen tarihlerde müsait değil.";
         public static string PasswordError = "Parola hatası.";
         public static string SuccessfulLogin = "Başarılı giriş.";
         public static string AccessTokenCreated = "Token oluşturuldu.";  
-        public static string MaintenanceTime = "Sistem bakımda";
        
         public static string GetSuccessCarMessage = "Araç bilgisi / bilgileri getirildi.";
         public static string GetErrorCarMessage = "Araç bilgisi / bilgileri getirilemedi.";

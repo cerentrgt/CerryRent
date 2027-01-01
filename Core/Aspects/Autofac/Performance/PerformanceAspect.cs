@@ -1,38 +1,33 @@
-﻿using Castle.DynamicProxy;
-using Core.Utilities.Interceptors;
-using Core.Utilities.IoC;
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Text;
-using Microsoft.Extensions.DependencyInjection;
+using Castle.DynamicProxy;
+using Core.Utilities.Interceptors;
 
 namespace Core.Aspects.Autofac.Performance
 {
     public class PerformanceAspect : MethodInterception
     {
-        private int _interval;
-        private Stopwatch _stopwatch;
+        private readonly int _interval;
 
         public PerformanceAspect(int interval)
         {
             _interval = interval;
-            _stopwatch = ServiceTool.ServiceProvider.GetService<Stopwatch>();
         }
 
-
-        protected override void OnBefore(IInvocation invocation)
+        public override void Intercept(IInvocation invocation)
         {
-            _stopwatch.Start();
-        }
-
-        protected override void OnAfter(IInvocation invocation)
-        {
-            if (_stopwatch.Elapsed.TotalSeconds > _interval)
+            var start = Stopwatch.GetTimestamp();
+            try
             {
-                Debug.WriteLine($"Performance : {invocation.Method.DeclaringType.FullName}.{invocation.Method.Name}-->{_stopwatch.Elapsed.TotalSeconds}");
+                invocation.Proceed();
             }
-            _stopwatch.Reset();
+            finally
+            {
+                var elapsed = Stopwatch.GetElapsedTime(start);
+                if (elapsed.TotalSeconds > _interval)
+                {
+                    Debug.WriteLine($"Performance : {invocation.Method.DeclaringType.FullName}.{invocation.Method.Name}-->{elapsed.TotalSeconds}");
+                }
+            }
         }
     }
 }

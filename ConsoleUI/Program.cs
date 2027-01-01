@@ -1,8 +1,7 @@
-﻿
-using Business.Concrete;
-using DataAccess.Concrete.EntityFramework;
-using Entities.Concrete;
 using System;
+using DataAccess.Concrete.EntityFramework;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace ConsoleUI
 {
@@ -10,24 +9,15 @@ namespace ConsoleUI
     {
         static void Main(string[] args)
         {
-            CarManager carManager = new CarManager(new EfCarDal());
-            BrandManager brandManager = new BrandManager(new EfBrandDal());
-            ColorManager colorManager = new ColorManager(new EfColorDal());
-            // UserManager userManager = new UserManager(new EfUserDal());
-            RentalManager rentalManager = new RentalManager(new EfRentalDal());
-            CustomerManager customerManager = new CustomerManager(new EfCustomerDal());
-            
-            foreach (var car in carManager.GetCarDetail().Data)
-            {
-                Console.WriteLine(car.ColorName+"/"+car.BrandName);
-            }
-            
+            var options = new DbContextOptionsBuilder<OtoKiralamaContext>()
+                .UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RentACar;Trusted_Connection=true")
+                .Options;
+            var carDal = new EfCarDal(new PooledDbContextFactory<OtoKiralamaContext>(options));
 
-            //foreach (var user in userManager.GetAll())
-            //{
-            //    Console.WriteLine(user.FirstName+"/"+user.LastName);
-            //}
-            
+            foreach (var car in carDal.GetCarDetials())
+            {
+                Console.WriteLine($"{car.BrandName} {car.ModelName} / {car.ColorName}");
+            }
         }
     }
 }

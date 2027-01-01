@@ -1,12 +1,7 @@
-﻿using Business.Abstract;
-using Entities.Concrete;
+using Business.Abstract;
 using Entities.DTOs;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace WebAPI.Controllers
 {
@@ -14,88 +9,55 @@ namespace WebAPI.Controllers
     [ApiController]
     public class RentalsController : ControllerBase
     {
-        IRentalService _rentalService;
-  
+        private readonly IRentalService _rentalService;
 
         public RentalsController(IRentalService rentalService)
         {
             _rentalService = rentalService;
-         
-        }
-
-        [HttpGet("getall")]
-
-        public IActionResult GetAll()
-        {
-            var result = _rentalService.GetAll();
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-            return BadRequest(result);
         }
 
         [HttpGet("getrentaldetails")]
         public IActionResult GetRentalDetails()
         {
             var result = _rentalService.GetRentalDetails();
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-            return BadRequest(result);
+            return result.Success ? Ok(result) : BadRequest(result);
         }
 
-
-        [HttpPost("add")]
-        public IActionResult Add(Rental rental)
+        [HttpGet("getmine")]
+        public IActionResult GetMine()
         {
-            var result = _rentalService.Add(rental);
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-            return BadRequest(result);
+            var result = _rentalService.GetMine();
+            return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        [HttpDelete("delete")]
-        public IActionResult Delete(Rental rental)
+        // Kayıt oluşturmaz, sadece fiyatı ve uygunluğu hesaplar.
+        [AllowAnonymous]
+        [HttpPost("quote")]
+        public IActionResult Quote(RentalQuoteRequestDto request)
         {
-            var result = _rentalService.Delete(rental);
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-            return BadRequest(result);
+            var result = _rentalService.GetQuote(request);
+            return result.Success ? Ok(result) : BadRequest(result);
         }
 
-        [HttpPost("update")]
-        public IActionResult Update(Rental rental)
+        [HttpPost("reserve")]
+        public IActionResult Reserve(RentalRequestDto request)
         {
-            var result = _rentalService.Update(rental);
-            if (result.Success)
-            {
-                return Ok(result);
-            }
-            return BadRequest(result);
+            var result = _rentalService.Reserve(request);
+            return result.Success ? Ok(result) : BadRequest(result);
         }
 
-
-        [HttpPost("paymentadd")]
-        public IActionResult PaymentAdd(RentalPaymentDto rentalPaymentDto)
+        [HttpPost("cancel")]
+        public IActionResult Cancel(int rentalId)
         {
-            var paymentResult = _rentalService.MakePayment(rentalPaymentDto.FakeCreditCardModel);
-            if (!paymentResult.Success)
-            {
-                return BadRequest(paymentResult);
-            }
-            rentalPaymentDto.Rental.RentDate = DateTime.Now;
-            var result = _rentalService.Add(rentalPaymentDto.Rental);
+            var result = _rentalService.Cancel(rentalId);
+            return result.Success ? Ok(result) : BadRequest(result);
+        }
 
-            if (result.Success)
-                return Ok(result);
-
-            return BadRequest(result.Message);
+        [HttpPost("complete")]
+        public IActionResult Complete(int rentalId)
+        {
+            var result = _rentalService.Complete(rentalId);
+            return result.Success ? Ok(result) : BadRequest(result);
         }
     }
 }

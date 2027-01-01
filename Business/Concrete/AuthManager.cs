@@ -1,31 +1,39 @@
-﻿using Business.Abstract;
+using Business.Abstract;
+using Business.BusinessAspects.Autofac;
 using Business.Constants;
+using Business.ValidationRules.FluentValidation;
+using Core.Aspects.Autofac.Validation;
 using Core.Entities.Concrete;
 using Core.Utilities.Results;
+using Core.Utilities.Security;
 using Core.Utilities.Security.Hashing;
 using Core.Utilities.Security.JWT;
 using Entities.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Business.Concrete
 {
     public class AuthManager : IAuthService
     {
-        private IUserService _userService;
-        private ITokenHelper _tokenHelper;
+        private readonly IUserService _userService;
+        private readonly ITokenHelper _tokenHelper;
+        private readonly ICurrentUser _currentUser;
 
-        public AuthManager(IUserService userService, ITokenHelper tokenHelper)
+        public AuthManager(IUserService userService, ITokenHelper tokenHelper, ICurrentUser currentUser)
         {
             _userService = userService;
             _tokenHelper = tokenHelper;
+            _currentUser = currentUser;
         }
 
-        public IDataResult<User> Register(UserForRegisterDto userForRegisterDto, string password)
+        [ValidationAspect(typeof(UserForRegisterValidator))]
+        public IDataResult<User> Register(UserForRegisterDto userForRegisterDto)
         {
-            byte[] passwordHash, passwordSalt;
-            HashingHelper.CreatePasswordHash(password, out passwordHash, out passwordSalt);
+            if (_userService.GetByMail(userForRegisterDto.Email).Data != null)
+            {
+                return new ErrorDataResult<User>(Messages.UserAlreadyExists);
+            }
+
+            HashingHelper.CreatePasswordHash(userForRegisterDto.Password, out var passwordHash, out var passwordSalt);
             var user = new User
             {
                 Email = userForRegisterDto.Email,
@@ -41,27 +49,40 @@ namespace Business.Concrete
 
         public IDataResult<User> Login(UserForLoginDto userForLoginDto)
         {
-            var userToCheck = _userService.GetByMail(userForLoginDto.Email);
-            if (userToCheck == null)
+            var user = _userService.GetByMail(userForLoginDto.Email).Data;
+            if (user == null)
             {
                 return new ErrorDataResult<User>(Messages.UserNotFound);
             }
 
-            if (!HashingHelper.VerifyPasswordHash(userForLoginDto.Password, userToCheck.Data.PasswordHash, userToCheck.Data.PasswordSalt))
+            if (!HashingHelper.VerifyPasswordHash(userForLoginDto.Password, user.PasswordHash, user.PasswordSalt))
             {
                 return new ErrorDataResult<User>(Messages.PasswordError);
             }
 
-            return new SuccessDataResult<User>(userToCheck.Data, Messages.SuccessfulLogin);
+            if (!user.Status)
+            {
+                return new ErrorDataResult<User>(Messages.UserInactive);
+            }
+
+            return new SuccessDataResult<User>(user, Messages.SuccessfulLogin);
         }
 
-        public IResult UserExists(string email)
+        [SecuredOperation(Priority = 1)]
+        [ValidationAspect(typeof(PasswordChangeValidator), Priority = 2)]
+        public IResult ChangePassword(PasswordChangeDto passwordChangeDto)
         {
-            if (_userService.GetByMail(email).Data != null)
+            var user = _userService.GetById(_currentUser.Id.Value).Data;
+            if (user == null) return new ErrorResult(Messages.UserNotFound);
+            if (!HashingHelper.VerifyPasswordHash(passwordChangeDto.OldPassword, user.PasswordHash, user.PasswordSalt))
             {
-                return new ErrorResult(Messages.UserAlreadyExists);
+                return new ErrorResult(Messages.PasswordError);
             }
-            return new SuccessResult();
+
+            HashingHelper.CreatePasswordHash(passwordChangeDto.NewPassword, out var passwordHash, out var passwordSalt);
+            user.PasswordHash = passwordHash;
+            user.PasswordSalt = passwordSalt;
+            return _userService.UpdatePassword(user);
         }
 
         public IDataResult<AccessToken> CreateAccessToken(User user)

@@ -16,14 +16,14 @@ namespace Business.Abstract
         IDataResult<List<Car>> GetCarsByBrandId(int brandId);
         IDataResult<List<CarDetailDto>> GetCarDetailById(int id);
         IDataResult<List<CarDetailDto>> GetCarDetail();
+        IDataResult<List<CarDetailDto>> GetAvailable(DateTime rentDate, DateTime returnDate);
         IDataResult<List<CarDetailDto>> GetCarDetailByBrand(int brandId);
         IDataResult<List<CarDetailDto>> GetCarDetailByColor(int colorId);
         IDataResult<List<CarDetailDto>> GetCarsDetailByBrandIdAndColorId(int brandId, int colorId);
-        IResult Add(Car car);
+        // Yeni aracın numarasını döndürür.
+        IDataResult<int> Add(Car car);
         IResult Delete(Car car);
         IResult Update(Car car);
-        IResult AddTransactionalTest(Car car);
-        IResult TransactionalOperation(Car car);
         
 
     }

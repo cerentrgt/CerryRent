@@ -1,6 +1,7 @@
 ﻿using Core.DataAccess.EntityFramework;
 using Core.Entities.Concrete;
 using DataAccess.Abstract;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,9 +11,13 @@ namespace DataAccess.Concrete.EntityFramework
 {
      public class EfUserDal: EfEntityRepositoryBase<User, OtoKiralamaContext>, IUserDal
     {
+        public EfUserDal(IDbContextFactory<OtoKiralamaContext> contextFactory) : base(contextFactory)
+        {
+        }
+
         public List<OperationClaim> GetClaims(User user)
         {
-            using (OtoKiralamaContext context = new OtoKiralamaContext())
+            using (var context = ContextFactory.CreateDbContext())
             {
                 var result = from operationClaim in context.OperationClaims
                              join userOperationClaim in context.UserOperationClaims
