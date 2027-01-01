@@ -1,0 +1,57 @@
+<section class="search-band">
+  <div class="container">
+    <app-trip-form [trip]="trip()" submitLabel="Ara" (search)="search($event)" />
+  </div>
+</section>
+
+<div class="container section">
+  <div class="section-head">
+    <div>
+      <h1>{{ trip() ? 'Müsait araçlar' : 'Araç filomuz' }}</h1>
+      @if (trip(); as trip) {
+        <p class="muted">{{ trip.from | date: 'd MMMM HH:mm' }} – {{ trip.to | date: 'd MMMM HH:mm' }}</p>
+      } @else {
+        <p class="muted">Müsaitliği görmek için yukarıdan tarih arayın.</p>
+      }
+    </div>
+    @if (results(); as results) {
+      <span class="muted">{{ results.length }} araç</span>
+    }
+  </div>
+
+  <div class="filters">
+    <select class="form-select" aria-label="Sınıf" [(ngModel)]="selectedSegment">
+      <option value="">Tüm sınıflar</option>
+      @for (name of segments; track name) { <option [value]="name">{{ name }}</option> }
+    </select>
+    <select class="form-select" aria-label="Marka" [(ngModel)]="selectedBrand">
+      <option value="">Tüm markalar</option>
+      @for (name of brands(); track name) { <option [value]="name">{{ name }}</option> }
+    </select>
+    <select class="form-select" aria-label="Vites" [(ngModel)]="selectedTransmission">
+      <option value="">Tüm vitesler</option>
+      @for (name of transmissions; track name) { <option [value]="name">{{ name }}</option> }
+    </select>
+    <select class="form-select" aria-label="Yakıt" [(ngModel)]="selectedFuel">
+      <option value="">Tüm yakıtlar</option>
+      @for (name of fuelTypes; track name) { <option [value]="name">{{ name }}</option> }
+    </select>
+    <select class="form-select" aria-label="Sıralama" [(ngModel)]="sort">
+      <option value="price">Önce en ucuz</option>
+      <option value="-price">Önce en pahalı</option>
+      <option value="-year">Önce en yeni</option>
+    </select>
+  </div>
+
+  <div class="card-grid">
+    @for (car of results(); track car.id) {
+      <app-car-card [car]="car" [trip]="trip()" />
+    }
+  </div>
+  @if (results()?.length === 0) {
+    <div class="empty">
+      <p>Bu ölçütlere uygun araç yok.</p>
+      <button type="button" class="btn btn-outline-dark" (click)="clearFilters()">Filtreleri temizle</button>
+    </div>
+  }
+</div>

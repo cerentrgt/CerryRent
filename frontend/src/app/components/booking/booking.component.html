@@ -1,0 +1,95 @@
+<div class="container section">
+  @if (car(); as car) {
+    <h1>Rezervasyon</h1>
+    <form class="detail" [formGroup]="form" (ngSubmit)="reserve()">
+      <div>
+        <h2 class="h4">Ek hizmetler</h2>
+        <ul class="extras">
+          @for (extra of extras(); track extra.id) {
+            <li>
+              <div>
+                <strong>{{ extra.name }}</strong>
+                <span class="muted">{{ extra.description }}</span>
+              </div>
+              <span>{{ extra.price | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}{{ extra.isPerDay ? ' / gün' : ' tek sefer' }}</span>
+              <div class="stepper">
+                <button type="button" (click)="change(extra, -1)" [disabled]="!quantities()[extra.id]" [attr.aria-label]="extra.name + ' azalt'">−</button>
+                <output>{{ quantities()[extra.id] ?? 0 }}</output>
+                <button type="button" (click)="change(extra, 1)" [disabled]="quantities()[extra.id] === extra.maxQuantity" [attr.aria-label]="extra.name + ' artır'">+</button>
+              </div>
+            </li>
+          }
+        </ul>
+
+        <h2 class="h4">Sürücü bilgileri</h2>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="driverName" class="form-label">Ad soyad</label>
+            <input type="text" id="driverName" formControlName="driverName" class="form-control" [class.is-invalid]="invalid('driverName')" autocomplete="name" />
+            <div class="invalid-feedback">Sürücünün adını yazın.</div>
+          </div>
+          <div class="col-sm-6">
+            <label for="driverPhone" class="form-label">Telefon</label>
+            <input type="tel" id="driverPhone" formControlName="driverPhone" class="form-control" [class.is-invalid]="invalid('driverPhone')" placeholder="05xx xxx xx xx" autocomplete="tel" />
+            <div class="invalid-feedback">Geçerli bir telefon numarası yazın.</div>
+          </div>
+          <div class="col-sm-6">
+            <label for="driverBirthDate" class="form-label">Doğum tarihi</label>
+            <input type="date" id="driverBirthDate" formControlName="driverBirthDate" class="form-control" [class.is-invalid]="invalid('driverBirthDate')" [max]="today" autocomplete="bday" />
+            <div class="form-text">En az {{ car.minDriverAge }} yaş. Sadece şartı kontrol ederiz, kaydetmeyiz.</div>
+            <div class="invalid-feedback">Doğum tarihini seçin.</div>
+          </div>
+          <div class="col-sm-6">
+            <label for="driverLicenseDate" class="form-label">Ehliyet veriliş tarihi</label>
+            <input type="date" id="driverLicenseDate" formControlName="driverLicenseDate" class="form-control" [class.is-invalid]="invalid('driverLicenseDate')" [max]="today" />
+            <div class="form-text">En az {{ car.minLicenseYears }} yıllık ehliyet gerekir.</div>
+            <div class="invalid-feedback">Ehliyet tarihini seçin.</div>
+          </div>
+          <div class="col-12">
+            <label for="companyName" class="form-label">Şirket adı (isteğe bağlı)</label>
+            <input type="text" id="companyName" formControlName="companyName" class="form-control" autocomplete="organization" />
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input type="checkbox" id="accepted" formControlName="accepted" class="form-check-input" [class.is-invalid]="invalid('accepted')" />
+              <label for="accepted" class="form-check-label">
+                <a routerLink="/conditions" target="_blank">Kiralama koşullarını</a> okudum, kabul ediyorum.
+              </label>
+              <div class="invalid-feedback">Devam etmek için koşulları kabul edin.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <app-car-image [car]="car" />
+        <h2 class="h4">{{ car.brandName }} {{ car.modelName }}</h2>
+        @if (trip(); as trip) {
+          <ol class="route">
+            <li><strong>{{ trip.from | date: 'd MMMM y, HH:mm' }}</strong>{{ pickupOffice()?.name }}</li>
+            <li><strong>{{ trip.to | date: 'd MMMM y, HH:mm' }}</strong>{{ returnOffice()?.name }}</li>
+          </ol>
+          <a [routerLink]="['/cars', car.id]" [queryParams]="trip">Tarihi veya ofisi değiştir</a>
+        }
+        @if (quote(); as quote) {
+          <dl class="summary">
+            <div><dt>{{ quote.days }} gün araç</dt><dd>{{ quote.carTotal | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+            @if (quote.extrasTotal) {
+              <div><dt>Ek hizmetler</dt><dd>{{ quote.extrasTotal | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+            }
+            @if (quote.oneWayFee) {
+              <div><dt>Farklı ofise bırakma</dt><dd>{{ quote.oneWayFee | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+            }
+            <div class="total"><dt>Ofiste ödenecek</dt><dd>{{ quote.total | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+          </dl>
+          <p class="muted">Ayrıca {{ quote.deposit | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }} depozito kredi kartınızda bloke edilir.</p>
+          @if (quote.isAvailable) {
+            <button type="submit" class="btn btn-primary w-100" [disabled]="saving()">Rezervasyonu tamamla</button>
+          } @else {
+            <div class="alert alert-warning mb-0">Araç bu tarihlerde dolu. <a routerLink="/cars" [queryParams]="trip()">Müsait araçları gör</a></div>
+          }
+        }
+      </aside>
+    </form>
+  }
+</div>

@@ -1,0 +1,42 @@
+<div class="container section narrow">
+  <h1>Rezervasyonlarım</h1>
+  @for (rental of rentals(); track rental.id) {
+    @if (rental.code === code() && rental.status === 'Active') {
+      <div class="confirmation" role="status">
+        <h2 class="h4">Rezervasyonun tamam</h2>
+        <p>Aracı alırken bu numarayı söyle. Yanında kimliğin, ehliyetin ve sürücünün adına bir kredi kartı olsun.</p>
+        <span class="plate">{{ rental.code }}</span>
+      </div>
+    }
+  }
+  @for (rental of rentals(); track rental.id) {
+    <article class="rental">
+      <header>
+        <h2 class="h4">{{ rental.brandName }} {{ rental.modelName }}</h2>
+        <span class="badge" [class]="status[rental.status].badge">{{ status[rental.status].label }}</span>
+      </header>
+      <span class="plate plate-sm">{{ rental.code }}</span>
+      <ol class="route">
+        <li><strong>{{ rental.rentDate | date: 'd MMMM y, HH:mm' }}</strong>{{ rental.pickupOffice }}</li>
+        <li><strong>{{ rental.returnDate | date: 'd MMMM y, HH:mm' }}</strong>{{ rental.returnOffice }}</li>
+      </ol>
+      @if (rental.extras.length) {
+        <p class="muted">@for (extra of rental.extras; track $index) {{{ $first ? '' : ', ' }}{{ extra.quantity }} × {{ extra.name }}}</p>
+      }
+      <footer>
+        <strong>{{ rental.totalPrice | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</strong>
+        @if (rental.canCancel) {
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="cancel(rental)">İptal et</button>
+        } @else if (rental.status === 'Active') {
+          <span class="muted">Değişiklik için <a routerLink="/contact">bize ulaşın</a></span>
+        }
+      </footer>
+    </article>
+  }
+  @if (rentals()?.length === 0) {
+    <div class="empty">
+      <p>Henüz rezervasyonun yok.</p>
+      <a class="btn btn-primary" routerLink="/">Araç bul</a>
+    </div>
+  }
+</div>

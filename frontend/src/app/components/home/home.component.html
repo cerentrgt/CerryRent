@@ -1,0 +1,47 @@
+<section class="hero">
+  <div class="container">
+    <h1>Ofisten al, yola çık.</h1>
+    <p>Fiyatı baştan gör, ödemeyi aracı alırken yap. Alıştan 24 saat öncesine kadar iptal ücretsiz.</p>
+    <app-trip-form (search)="search($event)" />
+  </div>
+</section>
+
+<section class="container section">
+  <h2>Hangi sınıf sana uygun?</h2>
+  <div class="card-grid">
+    @for (car of segments(); track car.id) {
+      <a class="car-card" routerLink="/cars" [queryParams]="{ segment: car.segment }">
+        <app-car-image [car]="car" />
+        <div class="car-card-body">
+          <h3>{{ car.segment }}</h3>
+          <div class="car-card-price">
+            <span>En uygun <strong>{{ car.dailyPrice | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</strong> / gün</span>
+          </div>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <h2>Nasıl işliyor?</h2>
+    <ol class="steps">
+      <li><h3>Aracını seç</h3><p>Ofisini ve tarihini gir, o günlerde boş olan araçları gör.</p></li>
+      <li><h3>Rezervasyon yap</h3><p>Ek hizmetleri ekle, sürücü bilgilerini yaz. Kart bilgisi istemiyoruz.</p></li>
+      <li><h3>Ofisten al</h3><p>Rezervasyon numaran, kimliğin, ehliyetin ve kredi kartınla ofise gel.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>Ofislerimiz</h2>
+    <a routerLink="/contact">Adres ve çalışma saatleri</a>
+  </div>
+  <ul class="office-strip">
+    @for (office of offices(); track office.id) {
+      <li><strong>{{ office.city }}</strong>{{ office.name }}</li>
+    }
+  </ul>
+</section>

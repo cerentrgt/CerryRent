@@ -1,0 +1,32 @@
+<div class="container section">
+  <h1>Ofisler ve iletişim</h1>
+  <div class="detail">
+    <div class="offices">
+      @for (office of offices(); track office.id) {
+        <section>
+          <h2 class="h4">{{ office.name }}</h2>
+          <p>{{ office.address }}<br />{{ office.workingHours }}</p>
+          @if (office.phone) {
+            <a [href]="'tel:' + office.phone">{{ office.phone }}</a>
+          }
+        </section>
+      }
+    </div>
+    <form class="panel" [formGroup]="form" (ngSubmit)="send()">
+      <h2 class="h4">Bize yaz</h2>
+      <div class="mb-3">
+        <label for="name" class="form-label">Ad soyad</label>
+        <input type="text" id="name" formControlName="name" class="form-control" autocomplete="name" />
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">E-posta</label>
+        <input type="email" id="email" formControlName="email" class="form-control" autocomplete="email" />
+      </div>
+      <div class="mb-3">
+        <label for="message" class="form-label">Mesaj</label>
+        <textarea id="message" formControlName="message" class="form-control" rows="5"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid">Gönder</button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<div class="container section">
+  <h1>Rezervasyonlar</h1>
+  <div class="filters">
+    <input type="search" class="form-control" placeholder="Numara, sürücü, telefon veya e-posta" aria-label="Rezervasyon ara" [(ngModel)]="text" />
+    <select class="form-select" aria-label="Durum" [(ngModel)]="selectedStatus">
+      <option value="">Tümü</option>
+      <option value="Active">Aktif</option>
+      <option value="Completed">Tamamlandı</option>
+      <option value="Cancelled">İptal edildi</option>
+    </select>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th scope="col">Numara</th><th scope="col">Araç</th><th scope="col">Sürücü</th><th scope="col">Alış</th><th scope="col">İade</th><th scope="col">Tutar</th><th scope="col">Durum</th><th scope="col"><span class="visually-hidden">İşlemler</span></th></tr>
+      </thead>
+      <tbody>
+        @for (rental of results(); track rental.id) {
+          <tr>
+            <td class="text-nowrap">{{ rental.code }}</td>
+            <td>{{ rental.brandName }} {{ rental.modelName }}</td>
+            <td>{{ rental.driverName }}<br /><a [href]="'tel:' + rental.driverPhone">{{ rental.driverPhone }}</a></td>
+            <td>{{ rental.rentDate | date: 'd MMM HH:mm' }}<br /><span class="muted">{{ rental.pickupOffice }}</span></td>
+            <td>{{ rental.returnDate | date: 'd MMM HH:mm' }}<br /><span class="muted">{{ rental.returnOffice }}</span></td>
+            <td>
+              {{ rental.totalPrice | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}
+              @for (extra of rental.extras; track $index) { <br /><span class="muted">{{ extra.quantity }} × {{ extra.name }}</span> }
+            </td>
+            <td><span class="badge" [class]="status[rental.status].badge">{{ status[rental.status].label }}</span></td>
+            <td class="text-end text-nowrap">
+              @if (rental.status === 'Active') {
+                @if (started(rental)) {
+                  <button type="button" class="btn btn-primary btn-sm me-2" (click)="complete(rental)">Teslim al</button>
+                }
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="cancel(rental)">İptal et</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8">Kayıt yok.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

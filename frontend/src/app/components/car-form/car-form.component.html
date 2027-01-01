@@ -1,0 +1,54 @@
+<div class="container section narrow">
+  <h1>{{ carId() ? 'Aracı düzenle' : 'Araç ekle' }}</h1>
+  <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <label for="brandId" class="form-label">Marka</label>
+        <select id="brandId" formControlName="brandId" class="form-select">
+          <option [ngValue]="0" disabled>Seçiniz</option>
+          @for (brand of brands(); track brand.brandId) { <option [ngValue]="brand.brandId">{{ brand.brandName }}</option> }
+        </select>
+      </div>
+      <div class="col-sm-4"><label for="modelName" class="form-label">Model</label><input type="text" id="modelName" formControlName="modelName" class="form-control" /></div>
+      <div class="col-sm-4">
+        <label for="colorId" class="form-label">Renk</label>
+        <select id="colorId" formControlName="colorId" class="form-select">
+          <option [ngValue]="0" disabled>Seçiniz</option>
+          @for (color of colors(); track color.colorId) { <option [ngValue]="color.colorId">{{ color.colorName }}</option> }
+        </select>
+      </div>
+      <div class="col-12"><label for="descriptions" class="form-label">Açıklama</label><input type="text" id="descriptions" formControlName="descriptions" class="form-control" /></div>
+      <div class="col-sm-4"><label for="segment" class="form-label">Sınıf</label><select id="segment" formControlName="segment" class="form-select">@for (name of segments; track name) { <option [ngValue]="name">{{ name }}</option> }</select></div>
+      <div class="col-sm-4"><label for="transmission" class="form-label">Vites</label><select id="transmission" formControlName="transmission" class="form-select">@for (name of transmissions; track name) { <option [ngValue]="name">{{ name }}</option> }</select></div>
+      <div class="col-sm-4"><label for="fuelType" class="form-label">Yakıt</label><select id="fuelType" formControlName="fuelType" class="form-select">@for (name of fuelTypes; track name) { <option [ngValue]="name">{{ name }}</option> }</select></div>
+      <div class="col-6 col-md-3"><label for="modelYears" class="form-label">Model yılı</label><input type="number" id="modelYears" formControlName="modelYears" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="dailyPrice" class="form-label">Günlük ücret (₺)</label><input type="number" id="dailyPrice" formControlName="dailyPrice" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="seats" class="form-label">Koltuk</label><input type="number" id="seats" formControlName="seats" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="luggage" class="form-label">Bavul</label><input type="number" id="luggage" formControlName="luggage" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="deposit" class="form-label">Depozito (₺)</label><input type="number" id="deposit" formControlName="deposit" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="dailyKmLimit" class="form-label">Günlük km sınırı</label><input type="number" id="dailyKmLimit" formControlName="dailyKmLimit" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="minDriverAge" class="form-label">En az yaş</label><input type="number" id="minDriverAge" formControlName="minDriverAge" class="form-control" /></div>
+      <div class="col-6 col-md-3"><label for="minLicenseYears" class="form-label">En az ehliyet yılı</label><input type="number" id="minLicenseYears" formControlName="minLicenseYears" class="form-control" /></div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3" [disabled]="form.invalid">Kaydet</button>
+  </form>
+
+  @if (carId()) {
+    <section class="panel mt-4">
+      <h2 class="h4">Resimler</h2>
+      <p class="muted">İlk resim listede kapak olarak görünür.</p>
+      <div class="thumbs">
+        @for (image of images(); track image.id) {
+          <figure>
+            <img [src]="'/uploads/' + image.imagePath" [alt]="$index + 1 + '. resim'" />
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="deleteImage(image)">Sil</button>
+          </figure>
+        }
+      </div>
+      <label for="imageFile" class="form-label">{{ uploading() ? 'Yükleniyor…' : 'Resim ekle (en çok 5)' }}</label>
+      <input type="file" id="imageFile" class="form-control" accept="image/*" multiple [disabled]="uploading()" (change)="upload($event)" />
+    </section>
+  } @else {
+    <p class="muted mt-3">Aracı kaydedince resim ekleme alanı açılır.</p>
+  }
+</div>

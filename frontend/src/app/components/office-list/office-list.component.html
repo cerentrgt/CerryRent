@@ -1,0 +1,28 @@
+<div class="container section">
+  <h1>Ofisler</h1>
+  <div class="detail">
+    <ul class="admin-list">
+      @for (item of items(); track item.id) {
+        <li>
+          <div><strong>{{ item.name }}</strong>, {{ item.city }}<br /><span class="muted">{{ item.address }}<br />{{ item.workingHours }} {{ item.phone }}</span></div>
+          <div class="text-nowrap">
+            <button type="button" class="btn btn-outline-dark btn-sm me-2" (click)="edit(item)">Düzenle</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="delete(item)">Sil</button>
+          </div>
+        </li>
+      } @empty {
+        <li>Kayıt yok.</li>
+      }
+    </ul>
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+      <h2 class="h4">{{ editingId() ? 'Düzenle' : 'Yeni ekle' }}</h2>
+      <div class="mb-3"><label for="name" class="form-label">Ofis adı</label><input type="text" id="name" formControlName="name" class="form-control" /></div>
+      <div class="mb-3"><label for="city" class="form-label">Şehir</label><input type="text" id="city" formControlName="city" class="form-control" /></div>
+      <div class="mb-3"><label for="address" class="form-label">Adres</label><input type="text" id="address" formControlName="address" class="form-control" /></div>
+      <div class="mb-3"><label for="phone" class="form-label">Telefon</label><input type="tel" id="phone" formControlName="phone" class="form-control" /></div>
+      <div class="mb-3"><label for="workingHours" class="form-label">Çalışma saatleri</label><input type="text" id="workingHours" formControlName="workingHours" class="form-control" /></div>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Kaydet</button>
+      @if (editingId()) { <button type="button" class="btn btn-link" (click)="clear()">Vazgeç</button> }
+    </form>
+  </div>
+</div>

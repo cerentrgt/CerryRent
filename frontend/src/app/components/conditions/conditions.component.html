@@ -1,0 +1,30 @@
+<div class="container section narrow">
+  <h1>Kiralama koşulları</h1>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th scope="col">Sınıf</th><th scope="col">En az yaş</th><th scope="col">Ehliyet</th><th scope="col">Depozito</th><th scope="col">Günlük km</th></tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.segment) {
+          <tr>
+            <th scope="row">{{ row.segment }}</th>
+            <td>{{ row.age }}</td>
+            <td>{{ row.license }} yıl</td>
+            <td>{{ row.deposit | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</td>
+            <td>{{ row.km }} km</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Değerler sınıfın en düşük şartıdır. Kesin koşullar her aracın kendi sayfasında yazar.</p>
+
+  <h2>Sık sorulanlar</h2>
+  <details><summary>Aracı alırken yanımda ne olmalı?</summary><p>Rezervasyon numaran, kimliğin, ehliyetin ve sürücünün adına bir kredi kartı.</p></details>
+  <details><summary>Ödemeyi ne zaman yapıyorum?</summary><p>Aracı ofisten alırken. Sitede kart bilgisi istenmez.</p></details>
+  <details><summary>Depozito nedir?</summary><p>Aracı alırken kredi kartında geçici olarak bloke edilen tutardır. Kiralama ücretine dahil değildir.</p></details>
+  <details><summary>Gün sayısı nasıl hesaplanıyor?</summary><p>Alış saatinden itibaren başlayan her 24 saat bir gün sayılır. Örneğin 2 gün 1 saatlik kiralama 3 gündür.</p></details>
+  <details><summary>Rezervasyonumu iptal edebilir miyim?</summary><p>Alış saatine 24 saat kalana kadar <a routerLink="/my-rentals">Rezervasyonlarım</a> sayfasından ücretsiz iptal edersin. Daha az kaldıysa <a routerLink="/contact">bize ulaş</a>.</p></details>
+  <details><summary>Aracı başka bir ofise bırakabilir miyim?</summary><p>Evet. Arama yaparken "Farklı ofise bırakacağım" seçeneğini işaretle. Ek ücreti fiyat özetinde görürsün.</p></details>
+</div>

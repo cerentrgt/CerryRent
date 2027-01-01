@@ -1,0 +1,27 @@
+<div class="container section">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Renkler</h1>
+    <a class="btn btn-primary" routerLink="/colors/add">Renk Ekle</a>
+  </div>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Id</th>
+        <th scope="col">Renk Adı</th>
+        <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (color of colors(); track color.colorId) {
+        <tr>
+          <td>{{ color.colorId }}</td>
+          <td>{{ color.colorName }}</td>
+          <td class="text-end">
+            <a [routerLink]="['/colors/update', color.colorId]" class="btn btn-outline-dark btn-sm me-2">Güncelle</a>
+            <button type="button" (click)="delete(color)" class="btn btn-outline-danger btn-sm">Sil</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
