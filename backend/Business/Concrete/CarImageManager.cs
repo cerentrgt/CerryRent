@@ -1,0 +1,109 @@
+using Business.Abstract;
+using Business.BusinessAspects.Autofac;
+using Business.Constants;
+using Business.ValidationRules.FluentValidation;
+using Core.Aspects.Autofac.Cancellation;
+using Core.Aspects.Autofac.Validation;
+using Core.Utilities.Business;
+using Core.Utilities.FileOperations;
+using Core.Utilities.Results;
+using DataAccess.Abstract;
+using Entities.Concrete;
+using Entities.DTOs;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+namespace Business.Concrete
+{
+    public class CarImageManager : ICarImageService
+    {
+        ICarImageDal _carImageDal;
+        IImageStorage _imageStorage;
+
+        public CarImageManager(ICarImageDal carImageDal, IImageStorage imageStorage)
+        {
+            _carImageDal = carImageDal;
+            _imageStorage = imageStorage;
+        }
+
+        [SecuredOperation("carimage.add,admin", Priority = 1)]
+        [ValidationAspect(typeof(CarImageValidator), Priority = 2)]
+        [CancellationTokenAspect(Priority = 3)]
+        public IResult Add(CarImagesDto carImagesDto)
+        {
+            var result = BusinessRules.Run(CheckCarImagesCount(carImagesDto.CarId));
+            if (result != null) return result;
+            CarImage carimage = new CarImage
+            {
+                CarId = carImagesDto.CarId,
+                ImagePath = _imageStorage.Save(carImagesDto.ImageFile),
+                Date = DateTime.Now
+            };
+            _carImageDal.Add(carimage);
+            return new SuccessResult(Messages.CarImageAdded);
+        }
+
+        [SecuredOperation("carimage.update,admin", Priority = 1)]
+        [ValidationAspect(typeof(CarImageValidator), Priority = 2)]
+        public IResult Update(CarImagesDto carImagesDto)
+        {
+            var result = _carImageDal.Get(ci => ci.Id == carImagesDto.Id);
+            if (result == null) return new ErrorResult(Messages.CarImageNotFound);
+            _imageStorage.Delete(result.ImagePath);
+            result.ImagePath = _imageStorage.Save(carImagesDto.ImageFile);
+            result.Date = DateTime.Now;
+            _carImageDal.Update(result);
+            return new SuccessResult(Messages.CarImageUpdated);
+        }
+
+        [SecuredOperation("carimage.delete,admin")]
+        public IResult Delete(int carImageId)
+        {
+            var result = _carImageDal.Get(ci => ci.Id == carImageId);
+            if (result == null) return new ErrorResult(Messages.CarImageNotFound);
+            _imageStorage.Delete(result.ImagePath);
+            _carImageDal.Delete(result);
+            return new SuccessResult(Messages.CarImageDeleted);
+        }
+
+        private IResult CheckCarImagesCount(int carId)
+        {
+            var result = _carImageDal.GetAll(ci => ci.CarId == carId).Count < 5;
+            if (!result) return new ErrorResult(Messages.CarImageCountExceeded);
+            return new SuccessResult();
+        }
+
+        public IDataResult<CarImage> GetById(int carImageId)
+        {
+            CarImage result = _carImageDal.Get(ci => ci.Id == carImageId);
+            if (result == null) return new ErrorDataResult<CarImage>(Messages.CarImageNotFound);
+            return new SuccessDataResult<CarImage>(result);
+        }
+
+        public IDataResult<List<CarImage>> GetByCarId(int carId)
+        {
+            var result = _carImageDal.GetAll(ci => ci.CarId == carId);
+            return new SuccessDataResult<List<CarImage>>(result);
+        }
+
+        public IDataResult<List<CarImage>> GetAll()
+        {
+            return new SuccessDataResult<List<CarImage>>(_carImageDal.GetAll());
+        }
+
+        [SecuredOperation("carimage.delete,admin")]
+        public IResult DeleteByCarId(int carId)
+        {
+            var result = _carImageDal.GetAll(ci => ci.CarId == carId);
+            foreach (var item in result)
+            {
+                _imageStorage.Delete(item.ImagePath);
+                _carImageDal.Delete(item);
+            }
+            return new SuccessResult(Messages.CarImagesDeleted);
+        }
+    }
+}
