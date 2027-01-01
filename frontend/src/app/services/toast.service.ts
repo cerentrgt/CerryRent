@@ -28,6 +28,8 @@ export class ToastService {
   }
 
   private show(type: Toast['type'], message: string) {
+    // Aynı anda başarısız olan istekler aynı mesajı üst üste yığmasın.
+    if (this.toasts().some((toast) => toast.message === message.trim())) return;
     const id = this.nextId++;
     this.toasts.update((toasts) => [...toasts, { id, type, message: message.trim() }]);
     setTimeout(() => this.close(id), 5000);

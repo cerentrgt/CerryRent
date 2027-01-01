@@ -29,6 +29,7 @@ const PAINT: Record<string, string> = {
   Gri: '#8d98a3',
   Kırmızı: '#c4372f',
   Mavi: '#2f68b5',
+  Sarı: '#e8c420',
 };
 
 // Aracın resmi yüklenmemişse sınıfına ve rengine uygun bir çizim gösterir.
@@ -50,13 +51,13 @@ const PAINT: Record<string, string> = {
     }
   `,
   styles: `
-    :host { display: block; aspect-ratio: 16 / 9; background: #e8edf1; overflow: hidden; }
+    :host { display: block; aspect-ratio: 16 / 9; background: #ecebf8; overflow: hidden; }
     img { width: 100%; height: 100%; object-fit: cover; display: block; }
     svg { width: 100%; height: 100%; padding: 6% 9%; display: block; }
     .road { stroke: #b6c0c9; stroke-width: 2; }
-    .body { stroke: #16202b; stroke-opacity: 0.35; stroke-width: 1.5; }
-    .glass { fill: #16202b; fill-opacity: 0.78; }
-    .tyre { fill: #16202b; }
+    .body { stroke: #23244f; stroke-opacity: 0.35; stroke-width: 1.5; }
+    .glass { fill: #23244f; fill-opacity: 0.78; }
+    .tyre { fill: #23244f; }
     .rim { fill: #c9d1d8; }
   `,
 })

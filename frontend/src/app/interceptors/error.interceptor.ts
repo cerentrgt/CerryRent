@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, EMPTY } from 'rxjs';
+import { catchError, EMPTY, retry, throwError, timer } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 
@@ -12,6 +12,15 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const toast = inject(ToastService);
 
   return next(request).pipe(
+    // Ücretsiz sunucu bir süre kullanılmayınca uyur, uyanması bir dakikayı bulabilir.
+    retry({
+      count: 8,
+      delay: (error: HttpErrorResponse) => {
+        if (request.method !== 'GET' || ![502, 503, 504].includes(error.status)) return throwError(() => error);
+        toast.info('Sunucu uyanıyor, bir dakika sürebilir…');
+        return timer(5000);
+      },
+    }),
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
         auth.logout();
@@ -35,8 +44,8 @@ export function errorMessages(response: HttpErrorResponse): string[] {
 
   if (response.status === 401) return ['Giriş yapmalısınız.'];
   if (response.status === 429) return ['Çok fazla deneme yaptınız. Bir dakika sonra tekrar deneyin.'];
-  // 502/504: geliştirme sunucusu API'ye ulaşamadı.
-  if ([0, 502, 504].includes(response.status)) return ['API\'ye ulaşılamıyor. Arka tarafın çalıştığından emin olun.'];
+  // 502-504: aradaki sunucu API'ye ulaşamadı.
+  if ([0, 502, 503, 504].includes(response.status)) return ['API\'ye ulaşılamıyor. Arka tarafın çalıştığından emin olun.'];
   if (response.status < 500 && typeof body === 'string' && body) return [body];
   return ['Beklenmeyen bir hata oluştu.'];
 }

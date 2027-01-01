@@ -60,7 +60,7 @@ namespace DataAccess.Concrete.EntityFramework
 
             var brands = new[] { "Renault", "Fiat", "Volkswagen", "Toyota", "Peugeot", "BMW", "Hyundai", "Honda", "Mercedes-Benz", "Tesla" }
                 .Select(name => new Brand { BrandName = name }).ToList();
-            var colors = new[] { "Beyaz", "Siyah", "Gri", "Kırmızı", "Mavi" }
+            var colors = new[] { "Beyaz", "Siyah", "Gri", "Kırmızı", "Mavi", "Sarı" }
                 .Select(name => new Color { ColorName = name }).ToList();
             context.AddRange(brands);
             context.AddRange(colors);
@@ -98,32 +98,32 @@ namespace DataAccess.Concrete.EntityFramework
             var cars = new[]
             {
                 Car("Renault", "Clio", "Beyaz", 2024, 1200, "Ekonomik", "Otomatik", "Benzin", 2),
-                Car("Fiat", "Egea", "Kırmızı", 2023, 950, "Ekonomik", "Manuel", "Dizel", 3),
-                Car("Peugeot", "208", "Mavi", 2024, 1250, "Ekonomik", "Otomatik", "Benzin", 2),
+                Car("Fiat", "Egea", "Gri", 2023, 950, "Ekonomik", "Manuel", "Dizel", 3),
+                Car("Peugeot", "208", "Sarı", 2024, 1250, "Ekonomik", "Otomatik", "Benzin", 2),
                 Car("Hyundai", "i20", "Gri", 2024, 1150, "Ekonomik", "Manuel", "Benzin", 2),
-                Car("Renault", "Megane", "Gri", 2024, 1600, "Orta", "Otomatik", "Dizel", 3),
-                Car("Volkswagen", "Golf", "Siyah", 2025, 2100, "Orta", "Otomatik", "Benzin", 2),
-                Car("Toyota", "Corolla", "Beyaz", 2025, 1850, "Orta", "Otomatik", "Hibrit", 3),
-                Car("Honda", "Civic", "Kırmızı", 2024, 2000, "Orta", "Otomatik", "Benzin", 3),
+                Car("Renault", "Megane", "Mavi", 2024, 1600, "Orta", "Otomatik", "Dizel", 3),
+                Car("Volkswagen", "Golf", "Beyaz", 2025, 2100, "Orta", "Otomatik", "Benzin", 2),
+                Car("Toyota", "Corolla", "Gri", 2025, 1850, "Orta", "Otomatik", "Hibrit", 3),
+                Car("Honda", "Civic", "Beyaz", 2024, 2000, "Orta", "Otomatik", "Benzin", 3),
                 Car("Peugeot", "3008", "Gri", 2025, 2900, "SUV", "Otomatik", "Dizel", 4),
-                Car("Toyota", "C-HR", "Kırmızı", 2024, 2600, "SUV", "Otomatik", "Hibrit", 3),
-                Car("Volkswagen", "Tiguan", "Mavi", 2025, 3200, "SUV", "Otomatik", "Benzin", 4),
+                Car("Toyota", "C-HR", "Gri", 2024, 2600, "SUV", "Otomatik", "Hibrit", 3),
+                Car("Volkswagen", "Tiguan", "Gri", 2025, 3200, "SUV", "Otomatik", "Benzin", 4),
                 Car("Hyundai", "Tucson", "Beyaz", 2025, 2950, "SUV", "Otomatik", "Dizel", 4),
-                Car("BMW", "320i", "Siyah", 2025, 5200, "Üst", "Otomatik", "Benzin", 3),
-                Car("BMW", "M4", "Mavi", 2024, 9500, "Üst", "Otomatik", "Benzin", 2),
-                Car("Mercedes-Benz", "C 63", "Siyah", 2024, 9800, "Üst", "Otomatik", "Benzin", 2),
+                Car("BMW", "320i", "Beyaz", 2025, 5200, "Üst", "Otomatik", "Benzin", 3),
+                Car("BMW", "M4", "Sarı", 2024, 9500, "Üst", "Otomatik", "Benzin", 2),
+                Car("Mercedes-Benz", "C 63", "Beyaz", 2024, 9800, "Üst", "Otomatik", "Benzin", 2),
                 Car("Tesla", "Model 3", "Beyaz", 2025, 4900, "Üst", "Otomatik", "Elektrik", 3)
             };
             context.Cars.AddRange(cars);
             context.SaveChanges();
 
-            // Dosyalar WebAPI/wwwroot/uploads klasöründe.
-            void Image(string model, string file) => context.CarImages.Add(
-                new CarImage { CarId = cars.Single(c => c.ModelName == model).Id, ImagePath = file, Date = DateTime.Now });
-            Image("Corolla", "f76e9826-4b14-4acc-8ce8-00f5de05a98d.jpg");
-            Image("Civic", "8ed06364-1cf9-4ae9-a92a-1c3dccdb3ef7.jpg");
-            Image("M4", "4856727b-76e5-464f-87fc-38da14148112.jpg");
-            Image("C 63", "eba978a6-c981-4423-b62d-c7da05e5422c.jpg");
+            // Dosya adı model adından gelir: "C 63" -> wwwroot/uploads/c-63.jpg. Kaynaklar sitedeki "Fotoğraf kaynakları" sayfasında.
+            context.CarImages.AddRange(cars.Select(car => new CarImage
+            {
+                CarId = car.Id,
+                ImagePath = car.ModelName.ToLowerInvariant().Replace(' ', '-') + ".jpg",
+                Date = DateTime.Now
+            }));
             context.SaveChanges();
 
             SeedActivity(context, cars);

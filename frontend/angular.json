@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "oto-kiralama": {
+    "cerryrent": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -65,14 +65,15 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "oto-kiralama:build:production"
+              "buildTarget": "cerryrent:build:production"
             },
             "development": {
-              "buildTarget": "oto-kiralama:build:development"
+              "buildTarget": "cerryrent:build:development"
             }
           },
           "defaultConfiguration": "development",
           "options": {
+            "port": 4201,
             "proxyConfig": "proxy.conf.json"
           }
         },

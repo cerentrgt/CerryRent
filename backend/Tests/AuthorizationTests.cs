@@ -104,7 +104,7 @@ public class AuthorizationTests(ApiFixture api)
             return (await api.Anonymous().SendAsync(request)).Headers.Contains("Access-Control-Allow-Origin");
         }
 
-        Assert.True(await Allowed("http://localhost:4200"));
+        Assert.True(await Allowed("http://localhost:4201"));
         Assert.False(await Allowed("https://evil.example"));
     }
 }

@@ -1,0 +1,28 @@
+# API'nin Render'daki ücretsiz deneme yayını.
+# Ücretsiz planda disk kalıcı değildir: her yeniden başlamada veritabanı örnek verilerle sıfırlanır.
+services:
+  - type: web
+    name: cerryrent-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/offices/getall
+    envVars:
+      - key: Database__Provider
+        value: Sqlite
+      - key: Database__Initialize
+        value: "true"
+      - key: ConnectionStrings__Sqlite
+        value: Data Source=/tmp/cerryrent.db
+      - key: TokenOptions__GenerateKey
+        value: "true"
+      # Tüm istekler Netlify üzerinden geldiği için sınır bütün ziyaretçiler arasında paylaşılır.
+      - key: RateLimit__PermitPerMinute
+        value: "60"
+      - key: SeedAdmin__Email
+        value: admin@example.com
+      # Render rastgele üretir, panelde Environment sayfasında görünür.
+      - key: SeedAdmin__Password
+        generateValue: true

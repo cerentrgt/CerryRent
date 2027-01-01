@@ -1,6 +1,6 @@
-# RentACar Ön Yüz
+# CerryRent sitesi
 
-[RentACar API](https://github.com/cerentrgt/RentACar) için Angular ile yazılmış web sitesi.
+[CerryRent API](../backend) için Angular ile yazılmış web sitesi.
 
 **Teknolojiler:** Angular 22, TypeScript, Bootstrap 5, Vitest
 
@@ -8,7 +8,7 @@
 
 Gereken: [Node.js](https://nodejs.org) 22.22, 24.15 veya 26 ve üzeri
 
-1. API'yi çalıştırın (API klasöründe):
+1. API'yi çalıştırın (`backend` klasöründe):
 
    ```powershell
    dotnet run --project WebAPI --launch-profile Sqlite
@@ -21,9 +21,9 @@ Gereken: [Node.js](https://nodejs.org) 22.22, 24.15 veya 26 ve üzeri
    npm start
    ```
 
-3. http://localhost:4200 adresini açın.
+3. http://localhost:4201 adresini açın.
 
-Site `/api` ve `/uploads` isteklerini `https://localhost:5001` adresindeki API'ye yönlendirir. Adres `proxy.conf.json` dosyasında.
+Site `/api` ve `/uploads` isteklerini `https://localhost:5101` adresindeki API'ye yönlendirir. Adres `proxy.conf.json` dosyasında.
 
 Yönetim menüsü yalnızca yönetici hesabıyla girince görünür. Hesabın nasıl açılacağı API'nin README dosyasında.
 
@@ -45,4 +45,4 @@ npm test
 
 ## Yayınlama
 
-`npm run build` çıktısı `dist/oto-kiralama/browser` klasörüne yazılır. Yayında `/api` ve `/uploads` yollarının aynı adresten API'ye yönlendirilmesi gerekir.
+`npm run build` çıktısı `dist/cerryrent/browser` klasörüne yazılır. Yayında `/api` ve `/uploads` istekleri `public/_redirects` dosyasındaki API adresine gider. Adımlar ana [README](../README.md#yayınlama) dosyasında.

@@ -31,9 +31,9 @@ builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(container => container.RegisterModule(new AutofacBusinessModule()));
 
 var generatedKey = false;
-if (string.IsNullOrEmpty(builder.Configuration["TokenOptions:SecurityKey"]) && builder.Environment.IsDevelopment())
+if (string.IsNullOrEmpty(builder.Configuration["TokenOptions:SecurityKey"]) && builder.Configuration.GetValue<bool>("TokenOptions:GenerateKey"))
 {
-    // Geliştirmede anahtar tanımlamadan çalışabilmek için. Uygulama yeniden başlayınca eski token'lar geçersiz olur.
+    // Geliştirmede ve veritabanı her açılışta sıfırlanan deneme yayınında kullanılır. Uygulama yeniden başlayınca eski token'lar geçersiz olur.
     builder.Configuration["TokenOptions:SecurityKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(MinimumKeyBytes));
     generatedKey = true;
 }
@@ -106,7 +106,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo { Title = "RentACar API", Version = "v1" });
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "CerryRent API", Version = "v1" });
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,

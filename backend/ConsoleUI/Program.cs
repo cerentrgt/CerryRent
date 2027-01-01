@@ -10,7 +10,7 @@ namespace ConsoleUI
         static void Main(string[] args)
         {
             var options = new DbContextOptionsBuilder<OtoKiralamaContext>()
-                .UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=RentACar;Trusted_Connection=true")
+                .UseSqlServer(@"Server=(localdb)\mssqllocaldb;Database=CerryRent;Trusted_Connection=true")
                 .Options;
             var carDal = new EfCarDal(new PooledDbContextFactory<OtoKiralamaContext>(options));
 

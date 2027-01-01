@@ -1,4 +1,4 @@
-# RentACar
+# CerryRent API
 
 Katmanlı mimariyle yazılmış bir araç kiralama API'si. Tarihe göre araç arama, ek hizmetli rezervasyon, iptal, ofisler, iletişim mesajları, araç yönetimi ve JWT ile üyelik içerir.
 
@@ -8,7 +8,7 @@ Katmanlı mimariyle yazılmış bir araç kiralama API'si. Tarihe göre araç ar
 
 Gereken: [.NET 10 SDK](https://dotnet.microsoft.com/download)
 
-Windows'ta API'yi ve [siteyi](https://github.com/cerentrgt/RentACar-Frontend) birlikte açmak için `baslat.cmd` dosyasına çift tıklayın. Site klasörü bu klasörün veya üst klasörün yanında olmalıdır.
+Windows'ta API'yi ve siteyi birlikte açmak için bir üst klasördeki `baslat.cmd` dosyasına çift tıklayın.
 
 Yalnızca API için bir veritabanı seçip başlatın:
 
@@ -20,7 +20,7 @@ dotnet run --project WebAPI --launch-profile SqlServer
 dotnet run --project WebAPI --launch-profile Sqlite
 ```
 
-İlk açılışta tablolar, uydurma örnek veriler ve yönetici hesabı kendiliğinden oluşur. Yönetici e-postası ve parolası `WebAPI/appsettings.Development.json` dosyasındadır; yalnızca yerel deneme içindir, yayında kullanmayın. Swagger: https://localhost:5001/swagger
+İlk açılışta tablolar, uydurma örnek veriler ve yönetici hesabı kendiliğinden oluşur. Yönetici e-postası ve parolası `WebAPI/appsettings.Development.json` dosyasındadır; yalnızca yerel deneme içindir, yayında kullanmayın. Swagger: https://localhost:5101/swagger
 
 Tarayıcı sertifika uyarısı verirse bir kez `dotnet dev-certs https --trust` çalıştırın.
 
@@ -73,7 +73,8 @@ public IResult Add(Car car)
 | --- | --- |
 | `Database:Provider` | `SqlServer` veya `Sqlite` |
 | `Database:Initialize` | Açılışta tabloları ve örnek veriyi oluşturur. Sadece Development'ta açık |
-| `TokenOptions:SecurityKey` | JWT imza anahtarı, en az 64 bayt. Development'ta boşsa geçici bir anahtar üretilir, diğer ortamlarda zorunludur |
+| `TokenOptions:SecurityKey` | JWT imza anahtarı, en az 64 bayt. `TokenOptions:GenerateKey` açık değilse zorunludur |
+| `TokenOptions:GenerateKey` | Anahtar yoksa geçici bir anahtar üretir. Development'ta açık. Her açılışta oturumlar kapanır |
 | `Rental:OneWayFee` | Aracı farklı ofise bırakma ücreti |
 | `RateLimit:PermitPerMinute` | Bir IP adresinin dakikada yapabileceği giriş, kayıt, parola ve mesaj isteği. API bir proxy arkasındaysa önce `ForwardedHeaders` ayarlanmalıdır, yoksa herkes aynı adres sayılır |
 | `Cors:AllowedOrigins` | API'yi çağırabilecek ön yüz adresleri |
@@ -87,4 +88,4 @@ dotnet tool restore
 dotnet ef migrations add <Ad> -p DataAccess -s WebAPI
 ```
 
-Migration'lar SQL Server içindir. SQLite'ta tablolar doğrudan modelden oluşturulur; model değişince `WebAPI/rentacar-v2.db` dosyasını silip yeniden başlatın.
+Migration'lar SQL Server içindir. SQLite'ta tablolar doğrudan modelden oluşturulur; model değişince `WebAPI/cerryrent.db` dosyasını silip yeniden başlatın.

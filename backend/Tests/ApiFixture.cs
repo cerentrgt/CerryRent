@@ -13,7 +13,7 @@ public class ApiFixture : WebApplicationFactory<Program>
     private const string AdminEmail = "admin@test.local";
     private const string Password = "Test-Password-1";
 
-    private readonly string _root = Directory.CreateTempSubdirectory("rentacar-tests-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("cerryrent-tests-").FullName;
 
     public string UploadPath => Path.Combine(_root, "uploads");
 

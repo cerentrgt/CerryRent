@@ -342,3 +342,7 @@ healthchecksdb
 *.db
 *.db-shm
 *.db-wal
+
+# Siteden yuklenen resimler (adlari rastgele uretilir) repoya girmez, ornek araclarin resimleri girer.
+WebAPI/wwwroot/uploads/*-*-*-*-*.jpg
+WebAPI/wwwroot/uploads/*-*-*-*-*.png
