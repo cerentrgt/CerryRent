@@ -1,0 +1,14 @@
+<div class="container section">
+  <form class="card form-box" #form="ngForm" (ngSubmit)="save()">
+    <div class="card-header">
+      <h1 class="h4 mb-0">{{ brandId() ? 'Marka Güncelle' : 'Marka Ekle' }}</h1>
+    </div>
+    <div class="card-body">
+      <label for="name" class="form-label">Marka Adı</label>
+      <input type="text" id="name" name="name" class="form-control" [(ngModel)]="name" required maxlength="50" />
+    </div>
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Kaydet</button>
+    </div>
+  </form>
+</div>

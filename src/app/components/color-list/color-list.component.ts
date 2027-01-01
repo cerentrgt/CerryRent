@@ -1,35 +1,22 @@
-import { Component, OnInit } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
-import { Color } from 'src/app/models/color';
-import { ColorService } from 'src/app/services/color.service';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Color } from '../../models/color';
+import { ColorService } from '../../services/color.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-color-list',
+  imports: [RouterLink],
   templateUrl: './color-list.component.html',
-  styleUrls: ['./color-list.component.css']
 })
-export class ColorListComponent implements OnInit {
+export class ColorListComponent {
+  private readonly colorService = inject(ColorService);
+  private readonly toast = inject(ToastService);
 
-  colors:Color[];
+  protected readonly colors = this.colorService.colors;
 
-  constructor(private colorService:ColorService,
-   private toastrService:ToastrService) { }
-
-  ngOnInit(): void {
-    this.getColors();
+  delete(color: Color) {
+    if (!confirm(`${color.colorName} silinsin mi?`)) return;
+    this.colorService.delete(color).subscribe((response) => this.toast.success(response.message));
   }
-
-  getColors() {
-    this.colorService.getColors().subscribe((response) => {
-      this.colors = response.data;
-    })
-  }
-
-  deleteColor(color:Color) {
-    this.colorService.deleteColor(color).subscribe((response) => {
-      this.toastrService.error("The color is deleted.");
-      setTimeout(() => { window.location.reload(); }, 1500);
-    })
-  }
-
 }

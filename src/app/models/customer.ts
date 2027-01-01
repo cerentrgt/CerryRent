@@ -1,5 +1,5 @@
-export interface Customer{
-    userId:number,
-    companyName:string,
-    findeksScore:number;
+export interface Customer {
+  id: number;
+  userId: number;
+  companyName: string | null;
 }

@@ -1,35 +1,35 @@
-<h5>ARABALAR</h5>
-<table class="table table-bordered table-condensed table-hover">
-  <thead class="thead-dark">
-    <br />
-    <tr>
-      <th scope="col">Marka Adı</th>
-      <th scope="col">Renk Adı</th>
-      <th scope="col">Model Yılı</th>
-      <th scope="col">Açıklama</th>
-      <th scope="col">Günlük Ücret</th>
-      <th scope="col"></th>
-      <th scope="col"></th>
-    </tr>
-  </thead>
-  <tbody></tbody>
-
-  <tbody>
-    <tr *ngFor="let car of cars">
-      <td>{{ car.brandId }}</td>
-      <td>{{ car.colorId  }}</td>
-      <td>{{ car.modelYears }}</td>
-      <td>{{ car.descriptions }}</td>
-      <td>{{ car.dailyPrice }}</td>
-      <td><button routerLink="/cars/update/{{car.id}}"
-      class="btn btn-primary" style=" color: rgb(11, 6, 83)">GÜNCELLE</button></td>
-      <td><button (click)="deleteCars(car)" class="btn btn-danger" style="color: darkred;">SİL</button></td>
-    </tr>
-  </tbody>
-
-  
-</table>
-<div>
-  <button class="btn-info" routerLink="/cars/add" style="color: darkturquoise;" style="right:30px ;">ARABA EKLE </button>
+<div class="container section">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Araçlar</h1>
+    <a class="btn btn-primary" routerLink="/cars/add">Araç Ekle</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Araç</th>
+          <th scope="col">Renk</th>
+          <th scope="col">Model Yılı</th>
+          <th scope="col">Sınıf</th>
+          <th scope="col">Günlük Ücret</th>
+          <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (car of cars(); track car.id) {
+          <tr>
+            <td>{{ car.brandName }} {{ car.modelName }}</td>
+            <td>{{ car.colorName }}</td>
+            <td>{{ car.modelYears }}</td>
+            <td>{{ car.segment }}</td>
+            <td>{{ car.dailyPrice | currency: 'TRY' : 'symbol-narrow' }}</td>
+            <td class="text-end text-nowrap">
+              <a [routerLink]="['/cars/update', car.id]" class="btn btn-outline-dark btn-sm me-2">Güncelle</a>
+              <button type="button" (click)="delete(car)" class="btn btn-outline-danger btn-sm">Sil</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>
-

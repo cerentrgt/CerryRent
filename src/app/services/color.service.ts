@@ -1,37 +1,42 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
+import { tap } from 'rxjs';
 import { Color } from '../models/color';
-import { ItemResponseModel } from '../models/itemResponseModel';
 import { ListResponseModel } from '../models/listResponseModel';
 import { ResponseModel } from '../models/responseModel';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class ColorService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = '/api/colors/';
+  private readonly list = signal<Color[]>([]);
 
-  apiUrl='https://localhost:44308/api/';
-  constructor(private httpClient:HttpClient) { }
+  // Kenar menüsü, filtre ve formlar aynı listeyi kullanır; her değişiklikten sonra yenilenir.
+  readonly colors = this.list.asReadonly();
 
-  getColors():Observable<ListResponseModel<Color>>{
-    let newPath=this.apiUrl+"colors/getallcolors"
-    return this.httpClient.get<ListResponseModel<Color>>(newPath);
+  constructor() {
+    this.load();
   }
 
-  getColorById(colorId:number):Observable<ItemResponseModel<Color>> {
-    return this.httpClient.get<ItemResponseModel<Color>>(this.apiUrl + "colors/getbyid?colorId=" + colorId);
+  add(color: Color) {
+    return this.post('add', color);
   }
 
-  
-  add(color:Color):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"colors/add",color)
-  }
-  update(color:Color):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"colors/update",color)
+  update(color: Color) {
+    return this.post('update', color);
   }
 
-  deleteColor(color:Color):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"colors/delete",color)
+  delete(color: Color) {
+    return this.post('delete', color);
+  }
+
+  private post(action: string, color: Color) {
+    return this.http.post<ResponseModel>(this.apiUrl + action, color).pipe(tap(() => this.load()));
+  }
+
+  private load() {
+    this.http
+      .get<ListResponseModel<Color>>(this.apiUrl + 'getallcolors')
+      .subscribe((response) => this.list.set(response.data));
   }
 }

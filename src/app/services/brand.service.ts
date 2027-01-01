@@ -1,37 +1,42 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
+import { tap } from 'rxjs';
 import { Brand } from '../models/brand';
-import { ItemResponseModel } from '../models/itemResponseModel';
 import { ListResponseModel } from '../models/listResponseModel';
 import { ResponseModel } from '../models/responseModel';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class BrandService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = '/api/brands/';
+  private readonly list = signal<Brand[]>([]);
 
-  apiUrl='https://localhost:44308/api/';
-  constructor(private httpClient:HttpClient) { }
+  // Kenar menüsü, filtre ve formlar aynı listeyi kullanır; her değişiklikten sonra yenilenir.
+  readonly brands = this.list.asReadonly();
 
-  getBrands():Observable<ListResponseModel<Brand>>{
-    let newPath=this.apiUrl+"brands/getallbrands"
-    return this.httpClient.get<ListResponseModel<Brand>>(newPath);
+  constructor() {
+    this.load();
   }
 
-  getById(brandId:number):Observable<ItemResponseModel<Brand>>{
-    let newPath=this.apiUrl+"brands/ getbyid?brandId=" + brandId
-    return this.httpClient.get<ItemResponseModel<Brand>>(newPath);
+  add(brand: Brand) {
+    return this.post('add', brand);
   }
 
-  add(brand:Brand):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"brands/add",brand)
-  }
-  updateBrands(brand:Brand):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"brands/update",brand)
-  }
-  deleteBrands(brand:Brand):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"brands/delete",brand)
+  update(brand: Brand) {
+    return this.post('update', brand);
   }
 
+  delete(brand: Brand) {
+    return this.post('delete', brand);
+  }
+
+  private post(action: string, brand: Brand) {
+    return this.http.post<ResponseModel>(this.apiUrl + action, brand).pipe(tap(() => this.load()));
+  }
+
+  private load() {
+    this.http
+      .get<ListResponseModel<Brand>>(this.apiUrl + 'getallbrands')
+      .subscribe((response) => this.list.set(response.data));
+  }
 }

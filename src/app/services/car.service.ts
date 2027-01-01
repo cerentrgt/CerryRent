@@ -1,82 +1,58 @@
-import { HttpClient} from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Car } from '../models/car';
 import { CarDetail } from '../models/carDetail';
+import { CarImage } from '../models/carImage';
 import { ItemResponseModel } from '../models/itemResponseModel';
 import { ListResponseModel } from '../models/listResponseModel';
 import { ResponseModel } from '../models/responseModel';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class CarService {
-  
-  apiUrl='https://localhost:44308/api/';
-  constructor(private httpClient:HttpClient) { }
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = '/api/cars/';
 
-  getCars():Observable<ListResponseModel<Car>>{
-    let newPath=this.apiUrl+"cars/getallcars"
-    return this.httpClient.get<ListResponseModel<Car>>(newPath);
-  }
-  
-  getCarById(carId:number):Observable<ItemResponseModel<Car>> {
-    let newPath = this.apiUrl + "cars/getbyid?carId=" + carId;
-    return this.httpClient.get<ItemResponseModel<Car>>(newPath);
+  getCarById(carId: number) {
+    return this.http.get<ItemResponseModel<Car | null>>(this.apiUrl + 'getbyid', { params: { carId } });
   }
 
-
-  getCarDetailByColor(colorId:number):Observable<ListResponseModel<CarDetail>>{
-    let newPath=this.apiUrl+"cars/getcardetailbycolor?colorId="+colorId
-    return this.httpClient.get<ListResponseModel<CarDetail>>(newPath);
-  }
-  getCarDetailByBrand(brandId:number):Observable<ListResponseModel<CarDetail>>{
-    let newPath=this.apiUrl+"cars/getcardetailbybrand?brandId="+brandId
-    return this.httpClient.get<ListResponseModel<CarDetail>>(newPath);
-  }
-  getCarDetail():Observable<ListResponseModel<CarDetail>> {
-    let newPath = this.apiUrl + "cars/getcardetail";
-    return this.httpClient.get<ListResponseModel<CarDetail>>(newPath);
+  getCarDetailById(id: number) {
+    return this.http.get<ListResponseModel<CarDetail>>(this.apiUrl + 'getcardetailbyid', { params: { id } });
   }
 
-  getByDailyPrice():Observable<ListResponseModel<CarDetail>> {
-    let newPath = this.apiUrl + "cars/getbydailyprice";
-    return this.httpClient.get<ListResponseModel<CarDetail>>(newPath);
+  getCarDetails() {
+    return this.http.get<ListResponseModel<CarDetail>>(this.apiUrl + 'getcardetail');
   }
 
-  getCarDetailById(id:number):Observable<ListResponseModel<CarDetail>> {
-    let newPath = this.apiUrl + "cars/getcardetailbyid?id=" + id;
-    return this.httpClient.get<ListResponseModel<CarDetail>>(newPath);
-  }
-  getCarByBrandAndColor(brandId:Number,colorId:Number):Observable<ListResponseModel<Car>>{
-    let newPath = this.apiUrl +"cars/getbybrandandcolor?brandid=${brandId}&colorid=${colorId}";
-    return this.httpClient.get<ListResponseModel<Car>>(newPath);
+  getAvailable(rentDate: string, returnDate: string) {
+    return this.http.get<ListResponseModel<CarDetail>>(this.apiUrl + 'getavailable', { params: { rentDate, returnDate } });
   }
 
-  getCarsDetails(brandId?:number,colorId?:number,id?:number):Observable<ListResponseModel<CarDetail>> {
-    let newPath = this.apiUrl + "cars/getcarsdetails?"
-    if(brandId){
-      newPath += "brandid=" + brandId + "&"
-    }
-    if(colorId){
-      newPath += "colorid=" + colorId + "&"
-    }
-    if(id){
-      newPath += "id=" + id + "&"
-    }
-    return this.httpClient
-      .get<ListResponseModel<CarDetail>>(newPath);
+  // data: yeni aracın numarası
+  add(car: Car) {
+    return this.http.post<ItemResponseModel<number>>(this.apiUrl + 'add', car);
   }
 
-  add(car:Car):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"cars/add",car)
+  update(car: Car) {
+    return this.http.post<ResponseModel>(this.apiUrl + 'update', car);
   }
 
-  update(car:Car):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"cars/update",car)
+  delete(car: Car) {
+    return this.http.delete<ResponseModel>(this.apiUrl + 'delete', { body: car });
   }
-  deleteCars(car:Car):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"cars/delete",car)
+
+  getImages(carId: number) {
+    return this.http.get<ListResponseModel<CarImage>>('/api/carimages/getbycarid', { params: { carId } });
   }
- 
+
+  addImage(carId: number, file: File) {
+    const form = new FormData();
+    form.append('carId', String(carId));
+    form.append('imageFile', file);
+    return this.http.post<ResponseModel>('/api/carimages/add', form);
+  }
+
+  deleteImage(image: CarImage) {
+    return this.http.post<ResponseModel>('/api/carimages/delete', image);
+  }
 }

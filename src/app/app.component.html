@@ -1,14 +1,18 @@
-<div class="container">
-  <app-navi></app-navi>
-  <div class="row">
-    <div class="col-md-3">
-      <app-brand></app-brand>
-      <br>
-      <app-color></app-color>
+<app-navi />
+<main>
+  <router-outlet />
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div>
+      <span class="brand">RentACar</span>
+      <p class="mb-0">Örnek projedir, gerçek kiralama yapılmaz.</p>
     </div>
-    <div class="col-md-9">
-     <router-outlet></router-outlet>
-    </div>  
+    <nav aria-label="Alt menü">
+      <a routerLink="/cars">Araçlar</a>
+      <a routerLink="/conditions">Kiralama koşulları</a>
+      <a routerLink="/contact">Ofisler ve iletişim</a>
+    </nav>
   </div>
-  
-</div>
+</footer>
+<app-toast />

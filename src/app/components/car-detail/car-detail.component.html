@@ -1,56 +1,65 @@
-<div class="row">
+<div class="container section">
+  @if (car(); as car) {
+    <div class="detail">
+      <div>
+        <app-car-image class="detail-image" [car]="shown()!" />
+        @if (images().length > 1) {
+          <div class="thumbs">
+            @for (image of images(); track image.id) {
+              <button type="button" (click)="selectedImage.set(image.imagePath)" [attr.aria-label]="$index + 1 + '. resmi göster'">
+                <img [src]="'/uploads/' + image.imagePath" alt="" />
+              </button>
+            }
+          </div>
+        }
+        <span class="segment">{{ car.segment }}</span>
+        <h1>{{ car.brandName }} {{ car.modelName }}</h1>
+        <p>{{ car.descriptions }}</p>
 
-  <div class="col-md-8">
+        <h2 class="h4">Özellikler</h2>
+        <dl class="facts">
+          <div><dt>Vites</dt><dd>{{ car.transmission }}</dd></div>
+          <div><dt>Yakıt</dt><dd>{{ car.fuelType }}</dd></div>
+          <div><dt>Koltuk</dt><dd>{{ car.seats }}</dd></div>
+          <div><dt>Bavul</dt><dd>{{ car.luggage }}</dd></div>
+          <div><dt>Model yılı</dt><dd>{{ car.modelYears }}</dd></div>
+          <div><dt>Renk</dt><dd>{{ car.colorName }}</dd></div>
+        </dl>
 
-    <div *ngIf="carImages.length > 0; else noImageBlock" id="carouselExampleDark" class="carousel carousel-fade slide carousel-dark" data-bs-ride="carousel">
-
-      <ol class="carousel-indicators">
-        <li data-bs-target="#carouselExampleDark" *ngFor="let li of carImages; let i = index" [attr.data-bs-slide-to]="i" [class]="i == 0 ? 'active' : ''"></li>
-      </ol>
-
-      <div class="carousel-inner">
-        <div *ngFor="let carImage of carImages;" [class]="getCurrentImageClass(carImage)" data-bs-interval="3000" >
-          <img src="https://localhost:44308/uploads/{{ (carImages && carImages !=null) ? carImage.imagePath : 'noimage.png' }}" class="d-block w-100" alt="{{ carImage.imagePath }}" />
-        </div>
+        <h2 class="h4">Kiralama koşulları</h2>
+        <dl class="facts">
+          <div><dt>En az sürücü yaşı</dt><dd>{{ car.minDriverAge }}</dd></div>
+          <div><dt>En az ehliyet süresi</dt><dd>{{ car.minLicenseYears }} yıl</dd></div>
+          <div><dt>Depozito</dt><dd>{{ car.deposit | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+          <div><dt>Günlük km sınırı</dt><dd>{{ car.dailyKmLimit }} km</dd></div>
+        </dl>
       </div>
 
-      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleDark"  data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Previous</span>
-      </button>
-
-      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleDark"  data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Next</span>
-      </button>
-
+      <aside class="panel">
+        <p class="panel-price"><strong>{{ car.dailyPrice | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</strong> / gün</p>
+        <app-trip-form [trip]="trip()" [stacked]="true" [submitLabel]="trip() ? 'Tarihi güncelle' : 'Fiyatı hesapla'" (search)="search($event)" />
+        @if (quote(); as quote) {
+          @if (quote.isAvailable) {
+            <dl class="summary">
+              <div><dt>{{ quote.days }} gün araç</dt><dd>{{ quote.carTotal | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+              @if (quote.oneWayFee) {
+                <div><dt>Farklı ofise bırakma</dt><dd>{{ quote.oneWayFee | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+              }
+              <div class="total"><dt>Toplam</dt><dd>{{ quote.total | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}</dd></div>
+            </dl>
+            <a class="btn btn-primary w-100" [routerLink]="['/booking', car.id]" [queryParams]="trip()">Rezervasyona geç</a>
+          } @else {
+            <div class="alert alert-warning mb-0">
+              Araç bu tarihlerde dolu. <a routerLink="/cars" [queryParams]="trip()">Müsait araçları gör</a>
+            </div>
+          }
+        }
+      </aside>
     </div>
-
-  </div>
-
-  <ng-template #noImageBlock><img src="https://localhost:44308/uploads/noimage.png" class="d-block w-100" alt="..."
-    style="height: 34rem;object-fit: cover;"></ng-template>
-<div class="col-md-4">
-  <div *ngFor="let carDetail of carDetails" class="card">
-    <div class="card-body">
-      <h5 class="card-title">
-        <strong> {{ carDetail.carName }}</strong>
-      </h5>
-      <p class="card-text">{{ carDetail.descriptions }}</p>
+  } @else if (loaded()) {
+    <div class="empty">
+      <p>Araç bulunamadı.</p>
+      <a class="btn btn-outline-dark" routerLink="/cars">Araçlara dön</a>
     </div>
-
-    <ul class="list-group list-group-flush">
-      <li class="list-group-item">Marka : {{ carDetail.brandName }}</li>
-      <li class="list-group-item">Model : {{ carDetail.modelYears }}</li>
-      <li class="list-group-item">Renk : {{ carDetail.colorName }}</li>
-      <li class="list-group-item">
-        Günlük Ücret : {{ carDetail.dailyPrice }} TL
-      </li>
-    </ul>
-
-    <div class="card-body" >
-      <button routerLink="/rentals" type="button" class="btn btn-primary">Kirala</button>
-     
-    </div>
-  </div>
+  }
 </div>

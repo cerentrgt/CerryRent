@@ -1,51 +1,31 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup,FormControl,Validators,FormBuilder } from "@angular/forms";
-import { ToastrService } from 'ngx-toastr';
-import { AuthService } from 'src/app/services/auth.service';
-
+import { Component, inject, input } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-login',
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
+  private readonly authService = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
 
-  loginForm:FormGroup;
+  // Girişten sonra dönülecek sayfa.
+  readonly returnUrl = input<string>();
 
-  constructor(private formBuilder:FormBuilder,
-    private authService:AuthService,
-    private toastrService:ToastrService,
-   ) { }
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required],
+  });
 
-  ngOnInit(): void {
-    this.createLoginForm();
+  login() {
+    this.authService.login(this.form.getRawValue()).subscribe(() => {
+      this.toast.success(`Hoş geldiniz, ${this.authService.userName()}`);
+      this.router.navigateByUrl(this.returnUrl() ?? '/');
+    });
   }
-
-  createLoginForm(){
-    this.loginForm=this.formBuilder.group({
-      email:["",Validators.required],
-      password:["",Validators.required]
-    })
-  }
-
-  login(){
-    if(this.loginForm.valid){
-      let loginModel=Object.assign({},this.loginForm.value)
-      this.authService.login(loginModel).subscribe(response=>{
-        this.toastrService.info(response.message)
-        localStorage.setItem("token",response.data.token)
-       
-      },responseError=>{
-        this.toastrService.error(responseError.error)
-        
-
-      })
-    }
-  }
-
-  // logOut(){
-  //   localStorage.removeItem("token")
-  // }
-
 }

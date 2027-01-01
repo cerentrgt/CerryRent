@@ -1,0 +1,28 @@
+<div class="container section">
+  <h1>Ek hizmetler</h1>
+  <div class="detail">
+    <ul class="admin-list">
+      @for (item of items(); track item.id) {
+        <li>
+          <div><strong>{{ item.name }}</strong><br /><span class="muted">{{ item.price | currency: 'TRY' : 'symbol-narrow' : '1.0-2' }}{{ item.isPerDay ? ' / gün' : ' tek sefer' }}, en çok {{ item.maxQuantity }} adet</span></div>
+          <div class="text-nowrap">
+            <button type="button" class="btn btn-outline-dark btn-sm me-2" (click)="edit(item)">Düzenle</button>
+            <button type="button" class="btn btn-outline-danger btn-sm" (click)="delete(item)">Sil</button>
+          </div>
+        </li>
+      } @empty {
+        <li>Kayıt yok.</li>
+      }
+    </ul>
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()">
+      <h2 class="h4">{{ editingId() ? 'Düzenle' : 'Yeni ekle' }}</h2>
+      <div class="mb-3"><label for="name" class="form-label">Ad</label><input type="text" id="name" formControlName="name" class="form-control" /></div>
+      <div class="mb-3"><label for="description" class="form-label">Açıklama</label><input type="text" id="description" formControlName="description" class="form-control" /></div>
+      <div class="mb-3"><label for="price" class="form-label">Fiyat (₺)</label><input type="number" id="price" formControlName="price" class="form-control" /></div>
+      <div class="mb-3"><label for="maxQuantity" class="form-label">En çok adet</label><input type="number" id="maxQuantity" formControlName="maxQuantity" class="form-control" /></div>
+      <div class="form-check mb-3"><input type="checkbox" id="isPerDay" formControlName="isPerDay" class="form-check-input" /><label for="isPerDay" class="form-check-label">Her gün için ücret alınır</label></div>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">Kaydet</button>
+      @if (editingId()) { <button type="button" class="btn btn-link" (click)="clear()">Vazgeç</button> }
+    </form>
+  </div>
+</div>

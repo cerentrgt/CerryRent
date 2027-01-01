@@ -1,24 +1,17 @@
-import { Component, OnInit } from '@angular/core';
-import { Customer } from 'src/app/models/customer';
-import { CustomerService } from 'src/app/services/customer.service';
+import { Component, inject, signal } from '@angular/core';
+import { Customer } from '../../models/customer';
+import { CustomerService } from '../../services/customer.service';
 
 @Component({
   selector: 'app-customer',
   templateUrl: './customer.component.html',
-  styleUrls: ['./customer.component.css']
 })
-export class CustomerComponent implements OnInit {
+export class CustomerComponent {
+  protected readonly customers = signal<Customer[]>([]);
 
-  customers:Customer[]=[];
-  constructor(private customerService:CustomerService) { }
-
-  ngOnInit(): void {
-    this.getCustomers();
-  }
-
-  getCustomers(){
-    this.customerService.getCustomers().subscribe(response=>{
-      this.customers=response.data
-    })
+  constructor() {
+    inject(CustomerService)
+      .getCustomers()
+      .subscribe((response) => this.customers.set(response.data));
   }
 }

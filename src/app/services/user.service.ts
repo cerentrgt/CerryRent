@@ -1,19 +1,22 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { ListResponseModel } from '../models/listResponseModel';
+import { inject, Injectable } from '@angular/core';
+import { ItemResponseModel } from '../models/itemResponseModel';
+import { ResponseModel } from '../models/responseModel';
 import { User } from '../models/user';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class UserService {
+  private readonly http = inject(HttpClient);
 
-  apiUrl='https://localhost:44308/api/';
-  constructor(private httpClient:HttpClient) { }
+  getMe() {
+    return this.http.get<ItemResponseModel<User>>('/api/users/getme');
+  }
 
-  getUsers():Observable<ListResponseModel<User>>{
-    let newPath=this.apiUrl+"users/getall"
-    return this.httpClient.get<ListResponseModel<User>>(newPath);
+  update(user: User) {
+    return this.http.post<ResponseModel>('/api/users/update', user);
+  }
+
+  changePassword(oldPassword: string, newPassword: string) {
+    return this.http.post<ResponseModel>('/api/auth/changepassword', { oldPassword, newPassword });
   }
 }

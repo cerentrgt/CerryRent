@@ -1,0 +1,55 @@
+<form class="trip-form" [class.stacked]="stacked()" (ngSubmit)="submit()">
+  <div class="trip-field trip-office">
+    <label for="pickup">Alış ofisi</label>
+    <select id="pickup" name="pickup" class="form-select" [(ngModel)]="pickup">
+      @for (office of offices(); track office.id) {
+        <option [ngValue]="office.id">{{ office.name }}, {{ office.city }}</option>
+      }
+    </select>
+  </div>
+  @if (otherOffice()) {
+    <div class="trip-field trip-office">
+      <label for="dropoff">İade ofisi</label>
+      <select id="dropoff" name="dropoff" class="form-select" [(ngModel)]="dropoff">
+        @for (office of offices(); track office.id) {
+          <option [ngValue]="office.id">{{ office.name }}, {{ office.city }}</option>
+        }
+      </select>
+    </div>
+  }
+  <div class="trip-field">
+    <label for="fromDate">Alış</label>
+    <div class="input-group">
+      <input type="date" id="fromDate" name="fromDate" class="form-control" [min]="today" [(ngModel)]="fromDate" />
+      <select name="fromTime" class="form-select" aria-label="Alış saati" [(ngModel)]="fromTime">
+        @for (time of times; track time) {
+          <option [ngValue]="time">{{ time }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <div class="trip-field">
+    <label for="toDate">İade</label>
+    <div class="input-group">
+      <input type="date" id="toDate" name="toDate" class="form-control" [min]="fromDate() || today" [(ngModel)]="toDate" />
+      <select name="toTime" class="form-select" aria-label="İade saati" [(ngModel)]="toTime">
+        @for (time of times; track time) {
+          <option [ngValue]="time">{{ time }}</option>
+        }
+      </select>
+    </div>
+  </div>
+  <button type="submit" class="btn trip-submit" [class]="stacked() && trip() ? 'btn-outline-dark' : 'btn-primary'">{{ submitLabel() }}</button>
+  <div class="trip-options">
+    <div class="form-check">
+      <input type="checkbox" id="otherOffice" name="otherOffice" class="form-check-input" [(ngModel)]="otherOffice" />
+      <label for="otherOffice" class="form-check-label">Farklı ofise bırakacağım</label>
+    </div>
+    @if (days()) {
+      <span>{{ days() }} günlük kiralama</span>
+    }
+  </div>
+  @if (error()) {
+    <p class="trip-error" role="alert">{{ error() }}</p>
+  }
+</form>

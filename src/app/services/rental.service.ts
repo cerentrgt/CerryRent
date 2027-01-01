@@ -1,37 +1,37 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { FakeCreditCard } from '../models/fakeCreditCard';
+import { inject, Injectable } from '@angular/core';
+import { ItemResponseModel } from '../models/itemResponseModel';
 import { ListResponseModel } from '../models/listResponseModel';
-import { Rental } from '../models/rental';
-
+import { Quote, QuoteRequest, RentalDetail, RentalRequest } from '../models/rental';
 import { ResponseModel } from '../models/responseModel';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class RentalService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = '/api/rentals/';
 
-  apiUrl='https://localhost:44308/api/';
-  constructor(private httpClient:HttpClient) { }
-
-  getRentals():Observable<ListResponseModel<Rental>>{
-    let newPath=this.apiUrl+"rentals/getall"
-    return this.httpClient.get<ListResponseModel<Rental>>(newPath);
+  quote(request: QuoteRequest) {
+    return this.http.post<ItemResponseModel<Quote>>(this.apiUrl + 'quote', request);
   }
 
-
-  getRentalByCarId(id:number){
-    return this.httpClient.get<ListResponseModel<Rental>>(this.apiUrl+'rentals/detailsbycar?id='+id);
+  // data: rezervasyon numarası
+  reserve(request: RentalRequest) {
+    return this.http.post<ItemResponseModel<string>>(this.apiUrl + 'reserve', request);
   }
 
-  addRental(rental:Rental):Observable<ResponseModel>{
-    return this.httpClient.post<ResponseModel>(this.apiUrl+"cars/add",rental)
+  getMine() {
+    return this.http.get<ListResponseModel<RentalDetail>>(this.apiUrl + 'getmine');
   }
 
-  
-  pay(rental:Rental,amount:number):Observable<ResponseModel>{
-    let newPath=this.apiUrl+"rentals/paymentadd";
-    return this.httpClient.post<ResponseModel>(newPath,{payment:{amount:amount},rental:rental});
-}
+  getAll() {
+    return this.http.get<ListResponseModel<RentalDetail>>(this.apiUrl + 'getrentaldetails');
+  }
+
+  cancel(rentalId: number) {
+    return this.http.post<ResponseModel>(this.apiUrl + 'cancel', null, { params: { rentalId } });
+  }
+
+  complete(rentalId: number) {
+    return this.http.post<ResponseModel>(this.apiUrl + 'complete', null, { params: { rentalId } });
+  }
 }

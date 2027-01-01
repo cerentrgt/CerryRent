@@ -1,29 +1,22 @@
-import { Component, OnInit } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
-import { Brand } from 'src/app/models/brand';
-import { BrandService } from 'src/app/services/brand.service';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Brand } from '../../models/brand';
+import { BrandService } from '../../services/brand.service';
+import { ToastService } from '../../services/toast.service';
+
 @Component({
   selector: 'app-brand-list',
+  imports: [RouterLink],
   templateUrl: './brand-list.component.html',
-  styleUrls: ['./brand-list.component.css']
 })
-export class BrandListComponent implements OnInit {
+export class BrandListComponent {
+  private readonly brandService = inject(BrandService);
+  private readonly toast = inject(ToastService);
 
-  brands:Brand[];
-  constructor(private brandService:BrandService,
-    private toastrService:ToastrService) { }
+  protected readonly brands = this.brandService.brands;
 
-  ngOnInit(): void {
-    this.getBrands();
+  delete(brand: Brand) {
+    if (!confirm(`${brand.brandName} silinsin mi?`)) return;
+    this.brandService.delete(brand).subscribe((response) => this.toast.success(response.message));
   }
-
-  getBrands(){
-    this.brandService.getBrands().subscribe((response)=>{this.brands=response.data})
-  }
-  deleteBrands(brand:Brand){
-    this.brandService.deleteBrands(brand).subscribe((response)=>{
-      this.toastrService.error("Marka ismi Silindi..!");
-    })
-  }
-
 }

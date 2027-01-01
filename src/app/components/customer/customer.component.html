@@ -1,14 +1,23 @@
-<table  class="table">
-    <thead class="thead-dark">
+<div class="container section">
+  <h1>Müşteriler</h1>
+  <table class="table">
+    <thead>
       <tr>
-        <th scope="col">User Id</th>
-        <th scope="col">Company Name</th>
+        <th scope="col">Kullanıcı Id</th>
+        <th scope="col">Şirket Adı</th>
       </tr>
     </thead>
-    <tbody *ngFor="let customer of customers">
-      <tr>
-        <td>{{customer.userId}}</td>
-        <td>{{customer.companyName}}</td>
-      </tr>
+    <tbody>
+      @for (customer of customers(); track customer.id) {
+        <tr>
+          <td>{{ customer.userId }}</td>
+          <td>{{ customer.companyName || 'Bireysel' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="2">Kayıtlı müşteri yok.</td>
+        </tr>
+      }
     </tbody>
   </table>
+</div>

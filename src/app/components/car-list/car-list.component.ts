@@ -1,31 +1,34 @@
-import { Component, OnInit } from '@angular/core';
-import { ToastrService } from 'ngx-toastr';
-import { Car } from 'src/app/models/car';
-import { CarService } from 'src/app/services/car.service';
+import { CurrencyPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CarDetail } from '../../models/carDetail';
+import { CarService } from '../../services/car.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-car-list',
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './car-list.component.html',
-  styleUrls: ['./car-list.component.css']
 })
-export class CarListComponent implements OnInit {
-  
-  
-  cars:Car[];
-  constructor(private carService:CarService,
-    private toastrService:ToastrService) { }
+export class CarListComponent {
+  private readonly carService = inject(CarService);
+  private readonly toast = inject(ToastService);
 
-  ngOnInit(): void {
-    this.getCars();
+  protected readonly cars = signal<CarDetail[]>([]);
+
+  constructor() {
+    this.load();
   }
 
-  getCars(){
-    this.carService.getCars().subscribe((response)=>{this.cars=response.data})
-  }
-  deleteCars(car:Car){
-    this.carService.deleteCars(car).subscribe((response)=>{
-      this.toastrService.error("Marka ismi Silindi..!");
-    })
+  delete(car: CarDetail) {
+    if (!confirm(`${car.brandName} ${car.modelName} silinsin mi?`)) return;
+    this.carService.delete(car).subscribe((response) => {
+      this.toast.success(response.message);
+      this.load();
+    });
   }
 
+  private load() {
+    this.carService.getCarDetails().subscribe((response) => this.cars.set(response.data));
+  }
 }

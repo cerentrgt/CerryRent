@@ -1,41 +1,33 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup,FormControl,Validators,FormBuilder } from "@angular/forms";
-import { ToastrService } from 'ngx-toastr';
-import { AuthService } from 'src/app/services/auth.service';
+import { Component, inject, input } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-register',
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.css']
 })
-export class RegisterComponent implements OnInit {
+export class RegisterComponent {
+  private readonly authService = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
 
-  registerForm:FormGroup;
-  constructor(private formBuilder:FormBuilder,
-    private authService:AuthService,private toastrService:ToastrService) { }
+  // Girişten sonra dönülecek sayfa.
+  readonly returnUrl = input<string>();
 
-  ngOnInit(): void {
-    this.createRegisterForm();
-  }
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    firstName: ['', [Validators.required, Validators.maxLength(50)]],
+    lastName: ['', [Validators.required, Validators.maxLength(50)]],
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required, Validators.minLength(8)]],
+  });
 
-  createRegisterForm(){
-    this.registerForm=this.formBuilder.group({
-      firstName:["",Validators.required],
-      lastName:["",Validators.required],
-      email:["",Validators.required],
-      password:["",Validators.required]
-    })
-  }
-
-  register(){
-    if(this.registerForm.valid){
-      let registerModel=Object.assign({},this.registerForm.value)
-      this.authService.register(registerModel).subscribe(response=>{
-        this.toastrService.info(response.message)
-        localStorage.setItem("token",response.data.token)
-      },responseError=>{
-        this.toastrService.error(responseError.error)
-      })
-    }
+  register() {
+    this.authService.register(this.form.getRawValue()).subscribe(() => {
+      this.toast.success(`Hoş geldiniz, ${this.authService.userName()}`);
+      this.router.navigateByUrl(this.returnUrl() ?? '/');
+    });
   }
 }

@@ -1,27 +1,48 @@
-# OtoKiralama
+# RentACar Ön Yüz
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 11.2.4.
+[RentACar API](https://github.com/cerentrgt/RentACar) için Angular ile yazılmış web sitesi.
 
-## Development server
+**Teknolojiler:** Angular 22, TypeScript, Bootstrap 5, Vitest
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Çalıştırma
 
-## Code scaffolding
+Gereken: [Node.js](https://nodejs.org) 22.22, 24.15 veya 26 ve üzeri
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+1. API'yi çalıştırın (API klasöründe):
 
-## Build
+   ```powershell
+   dotnet run --project WebAPI --launch-profile Sqlite
+   ```
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+2. Ayrı bir terminalde, bu klasörde siteyi çalıştırın:
 
-## Running unit tests
+   ```powershell
+   npm install
+   npm start
+   ```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+3. http://localhost:4200 adresini açın.
 
-## Running end-to-end tests
+Site `/api` ve `/uploads` isteklerini `https://localhost:5001` adresindeki API'ye yönlendirir. Adres `proxy.conf.json` dosyasında.
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
+Yönetim menüsü yalnızca yönetici hesabıyla girince görünür. Hesabın nasıl açılacağı API'nin README dosyasında.
 
-## Further help
+## Sayfalar
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+| Kim | Ne yapabilir |
+| --- | --- |
+| Herkes | Ofis ve tarihe göre araç arar, sonuçları süzer, toplam fiyatı ve koşulları görür, mesaj gönderir, kayıt olur |
+| Giriş yapan kullanıcı | Ek hizmet seçip rezervasyon yapar (ödeme ofiste), rezervasyonlarını görür ve iptal eder, bilgilerini ve parolasını değiştirir |
+| Yönetici | Rezervasyonları yönetir, araç teslim alır; araç, resim, marka, renk, ofis ve ek hizmetleri düzenler; mesajları ve müşterileri görür |
+
+Resmi yüklenmemiş araçlar, sınıfına ve rengine uygun bir çizimle gösterilir.
+
+## Testler
+
+```powershell
+npm test
+```
+
+## Yayınlama
+
+`npm run build` çıktısı `dist/oto-kiralama/browser` klasörüne yazılır. Yayında `/api` ve `/uploads` yollarının aynı adresten API'ye yönlendirilmesi gerekir.

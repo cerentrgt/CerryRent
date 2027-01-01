@@ -1,33 +1,25 @@
-<h2 style="background-color: darkcyan;">KAYIT <OL></OL></h2>
-
-<main class="for-signin ">
-  <form  [formGroup]="registerForm">
-    <div class="outer-box">
-      <div class="register-box" >
-        <div class="form-floating">
-            <input formControlName="firstName" type="text" class="form-control" id="floatingInput" placeholder="firstName">
-            <label for="floatingInput">ADINIZ</label>
-          </div>
-          <div class="form-floating">
-            <input formControlName="lastName" type="text" class="form-control" id="floatingInput" placeholder="lastName">
-            <label for="floatingInput">SOYADINIZ</label>
-          </div>
-        
-      <div class="form-floating">
-        <input formControlName="email" type="email" class="form-control" id="floatingInput" placeholder="name@example.com">
-        <label for="floatingInput">E POSTA</label>
+<div class="container section">
+  <form class="card form-box" [formGroup]="form" (ngSubmit)="register()">
+    <div class="card-header"><h1 class="h4 mb-0">Kayıt</h1></div>
+    <div class="card-body">
+      <div class="form-floating mb-3">
+        <input type="text" id="firstName" formControlName="firstName" class="form-control" placeholder="Adınız" autocomplete="given-name" />
+        <label for="firstName">Adınız</label>
       </div>
-      <div class="form-floating">
-        <input formControlName="password" type="password" class="form-control" id="floatingPassword" placeholder="Password">
-        <label for="floatingPassword">PAROLA</label>
+      <div class="form-floating mb-3">
+        <input type="text" id="lastName" formControlName="lastName" class="form-control" placeholder="Soyadınız" autocomplete="family-name" />
+        <label for="lastName">Soyadınız</label>
       </div>
-        <button id="btn-register" (click)="register()">Kayıt Ol</button>
-     
+      <div class="form-floating mb-3">
+        <input type="email" id="email" formControlName="email" class="form-control" placeholder="E-posta" autocomplete="username" />
+        <label for="email">E-posta</label>
       </div>
+      <div class="form-floating mb-3">
+        <input type="password" id="password" formControlName="password" class="form-control" placeholder="Parola" autocomplete="new-password" />
+        <label for="password">Parola (en az 8 karakter)</label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" [disabled]="form.invalid">Kayıt Ol</button>
+      <p class="mt-3 mb-0">Hesabınız var mı? <a routerLink="/login" queryParamsHandling="preserve">Giriş yapın</a></p>
     </div>
   </form>
-</main>
- 
-
-  
-
+</div>
